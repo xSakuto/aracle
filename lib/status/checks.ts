@@ -1,5 +1,5 @@
 import { createHash, createHmac } from "node:crypto";
-import type { Service } from "@/data/status";
+import { GAMESTATUS_URL, type Service } from "@/data/status";
 
 export interface CheckResult {
   service: string;
@@ -95,6 +95,35 @@ async function checkMinecraft(s: Service & { check: { type: "minecraft" } }): Pr
   }
 }
 
+type GameServer = { id: string; state: string; players: { online: number; max: number } | null; detail?: string };
+type GameStatus = { updated: string | null; servers: GameServer[] };
+
+// Einmal pro Prüflauf geladen, gilt für alle Gameserver.
+async function loadGameStatus(): Promise<GameStatus> {
+  const res = await fetch(GAMESTATUS_URL, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT), headers: { "User-Agent": UA } });
+  if (!res.ok) throw Object.assign(new Error(TUNNEL_DOWN[res.status] ?? `Statusdienst antwortet mit ${res.status}`), { known: true });
+  return (await res.json()) as GameStatus;
+}
+
+async function checkGame(s: Service & { check: { type: "game" } }, data: Promise<GameStatus>): Promise<CheckResult> {
+  try {
+    const status = await data;
+    // Hängt der Statusdienst, sind die Daten alt und sagen nichts mehr aus
+    if (!status.updated || Date.now() - new Date(status.updated).getTime() > 3 * 60_000) {
+      return { service: s.id, ok: false, latency_ms: null, detail: "Statusdienst liefert keine aktuellen Daten" };
+    }
+    const g = status.servers.find((x) => x.id === s.check.id);
+    if (!g) return { service: s.id, ok: false, latency_ms: null, detail: "Server nicht im Statusdienst eingetragen" };
+    if (g.state === "starting") return { service: s.id, ok: true, latency_ms: null, detail: "Startet gerade" };
+    if (g.state !== "online") return { service: s.id, ok: false, latency_ms: null, detail: g.state === "stopping" ? "Wird gestoppt" : "Server offline" };
+    const players = g.players ? `${g.players.online} von ${g.players.max} online` : "";
+    return { service: s.id, ok: true, latency_ms: null, detail: players };
+  } catch (err) {
+    const e = err as { known?: boolean; message?: string };
+    return { service: s.id, ok: false, latency_ms: null, detail: e.known ? (e.message ?? "") : `Statusdienst nicht erreichbar (${describe(err)})` };
+  }
+}
+
 function describe(err: unknown) {
   const e = err as { name?: string; cause?: { code?: string } ; message?: string };
   if (e?.name === "TimeoutError" || e?.name === "AbortError") return "Keine Antwort innert 10 Sekunden";
@@ -107,6 +136,12 @@ function describe(err: unknown) {
 }
 
 export async function runChecks(services: Service[], botSecret: string | null): Promise<CheckResult[]> {
+  let games: Promise<GameStatus> | null = null;
+  const gameStatus = () => {
+    games ??= loadGameStatus();
+    games.catch(() => {}); // Fehler wird pro Dienst gemeldet
+    return games;
+  };
   return Promise.all(
     services.map((s) => {
       switch (s.check.type) {
@@ -116,6 +151,8 @@ export async function runChecks(services: Service[], botSecret: string | null): 
           return checkBot(s as Service & { check: { type: "bot" } }, botSecret);
         case "minecraft":
           return checkMinecraft(s as Service & { check: { type: "minecraft" } });
+        case "game":
+          return checkGame(s as Service & { check: { type: "game" } }, gameStatus());
       }
     }),
   );
