@@ -3,7 +3,7 @@ import Descent from "@/components/alpine/Descent";
 export const metadata = {
   alternates: { canonical: "/datenschutz" }, title: "Datenschutz" };
 
-const sections: { n: string; title: string; body: React.ReactNode }[] = [
+const sections: { n: string; id?: string; title: string; body: React.ReactNode }[] = [
   {
     n: "§ 1",
     title: "Verantwortliche Stelle",
@@ -74,6 +74,12 @@ const sections: { n: string; title: string; body: React.ReactNode }[] = [
     body: "Wenn du bei Aracle Cloud einen Server bestellst, bearbeiten wir Vor- und Nachname, E-Mail-Adresse, Rechnungsangaben, Bestellungen, Rechnungen, Support-Tickets sowie Anmeldedaten wie IP-Adresse und Zeitpunkt. Das Kundenkonto (billing.aracle.ch) und das Server-Panel (panel.aracle.ch) laufen auf unseren eigenen Servern im Kanton Glarus; der Zugriff erfolgt über Cloudflare Inc. Zahlungen wickelt der Zahlungsanbieter ab, den du an der Kasse wählst; Kartendaten sehen wir nicht. Spielserver verarbeiten technisch bedingt die IP-Adressen und Spielernamen der Personen, die sich verbinden. Kundendaten bewahren wir auf, solange das Konto besteht, und Rechnungsdaten so lange, wie das Gesetz es verlangt (in der Regel 10 Jahre). Serverdaten löschen wir 7 Tage nach Vertragsende.",
   },
   {
+    n: "§ 6b",
+    id: "community",
+    title: "Community-Seite und Spielzeit",
+    body: "Auf unseren Gameservern zählen wir die aktive Spielzeit pro Spielkonto und Tag (Minecraft-UUID, Steam-ID oder Charaktername, dazu der Spielername). Auf community.aracle.ch kannst du dich mit Discord anmelden; wir erhalten dabei nur Discord-ID, Namen und Profilbild, keine E-Mail-Adresse. Optional verknüpfst du Steam (wir erhalten nur die Steam-ID und den öffentlichen Steam-Namen); Minecraft übernehmen wir aus der Verknüpfung, die du im Discord mit /link gemacht hast. Daraus entstehen dein Profil, das Aracle-Level und die Ranglisten, ergänzt um deine XP vom Aracle-Bot und aus den Minecraft-Minigames. Öffentlich erscheinen nur Spieler, die sich selbst angemeldet haben; das Profil lässt sich jederzeit verbergen oder löschen. Für die Anmeldung wird ein technisch notwendiges Cookie gesetzt. Alle Daten liegen auf unseren eigenen Servern im Kanton Glarus, der Zugriff erfolgt über Cloudflare Inc.",
+  },
+  {
     n: "§ 7",
     title: "Deine Rechte",
     body: (
@@ -121,7 +127,7 @@ export default function DatenschutzPage() {
       </div>
       <div className="col-span-12 flex flex-col gap-12 md:col-span-6 md:col-start-7 md:pt-4">
         {sections.map((s) => (
-          <section key={s.n} aria-label={s.title} data-reveal>
+          <section key={s.n} id={s.id} aria-label={s.title} data-reveal>
             <h2 className="text-[1.3125rem] tracking-[-0.02em]">{s.title}</h2>
             <div className="mt-3 text-ink/85">{s.body}</div>
           </section>
