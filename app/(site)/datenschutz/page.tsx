@@ -69,6 +69,11 @@ const sections: { n: string; title: string; body: React.ReactNode }[] = [
     body: "Der Login-Bereich ist nur für Mitglieder des Aracle-Teams. Für die Anmeldung wird ein technisch notwendiges Cookie gesetzt, das die Sitzung speichert. Login, Teamprofile und Profilbilder werden bei Supabase Inc. gespeichert, einem Anbieter für Datenbanken und Authentifizierung. Gespeichert werden E-Mail-Adresse, Name, Rolle, Kurzbeschreibung, Profilbild und selbst angegebene Social-Media-Links. Diese Angaben (ausser der E-Mail-Adresse) erscheinen auf der Teamseite. Teammitglieder können ihre Angaben jederzeit selbst ändern oder die Löschung verlangen.",
   },
   {
+    n: "§ 6a",
+    title: "Game-Server und Hosting",
+    body: "Wenn du bei Aracle Cloud einen Server bestellst, bearbeiten wir Vor- und Nachname, E-Mail-Adresse, Rechnungsangaben, Bestellungen, Rechnungen, Support-Tickets sowie Anmeldedaten wie IP-Adresse und Zeitpunkt. Das Kundenkonto (billing.aracle.ch) und das Server-Panel (panel.aracle.ch) laufen auf unseren eigenen Servern im Kanton Glarus; der Zugriff erfolgt über Cloudflare Inc. Zahlungen wickelt der Zahlungsanbieter ab, den du an der Kasse wählst; Kartendaten sehen wir nicht. Spielserver verarbeiten technisch bedingt die IP-Adressen und Spielernamen der Personen, die sich verbinden. Kundendaten bewahren wir auf, solange das Konto besteht, und Rechnungsdaten so lange, wie das Gesetz es verlangt (in der Regel 10 Jahre). Serverdaten löschen wir 7 Tage nach Vertragsende.",
+  },
+  {
     n: "§ 7",
     title: "Deine Rechte",
     body: (
@@ -122,7 +127,7 @@ export default function DatenschutzPage() {
           </section>
         ))}
         <p className="small text-muted">
-          Stand: Oktober 2026. Gemäss Schweizer DSG (SR 235.1) sowie DSGVO (EU) 2016/679.
+          Stand: November 2026. Gemäss Schweizer DSG (SR 235.1) sowie DSGVO (EU) 2016/679.
         </p>
       </div>
     </div>
