@@ -8,14 +8,19 @@ export type CheckKind =
   /** Discord-Bot: /api/site/health, signiert mit dem Bot-Geheimnis */
   | { type: "bot"; url: string }
   /** Minecraft-Server, über die öffentliche Abfrage von mcsrvstat.us */
-  | { type: "minecraft"; host: string };
+  | { type: "minecraft"; host: string }
+  /** Gameserver im Homelab, über games.aracle.ch (Zustand aus dem Panel, Spieler direkt vom Spiel) */
+  | { type: "game"; id: string };
+
+/** Öffentlicher Gameserver-Status, auch für den Discord-Bot. Liefert /v1/servers und /v1/servers/<id>. */
+export const GAMESTATUS_URL = "https://games.aracle.ch/v1/servers";
 
 export interface Service {
   id: string;
   name: string;
   /** Kurz, was der Dienst ist. Steht auf der Statusseite. */
   description: string;
-  group: "Website & Apps" | "Community" | "Infrastruktur";
+  group: (typeof STATUS_GROUPS)[number];
   check: CheckKind;
   /** false: wird überwacht und alarmiert, aber nicht öffentlich gezeigt */
   public: boolean;
@@ -62,14 +67,53 @@ export const SERVICES: Service[] = [
     public: true,
   },
   {
+    id: "game-netzwerk",
+    name: "Minecraft-Netzwerk",
+    description: "Einstieg über play.aracle.ch",
+    group: "Game-Server",
+    check: { type: "game", id: "netzwerk" },
+    public: true,
+  },
+  {
     id: "minecraft",
     name: "AracleSMP",
-    description: "Minecraft-Server play.aracle.ch",
-    group: "Community",
-    check: { type: "minecraft", host: "play.aracle.ch" },
+    description: "Survival-Server der Community",
+    group: "Game-Server",
+    check: { type: "game", id: "smp" },
     public: true,
     href: "/smp",
-    planned: true,
+  },
+  {
+    id: "game-astra",
+    name: "Aracle Astra",
+    description: "Minecraft-Server im Netzwerk",
+    group: "Game-Server",
+    check: { type: "game", id: "astra" },
+    public: true,
+  },
+  {
+    id: "game-stickfight",
+    name: "Aracle Stickfight",
+    description: "Minispiel im Minecraft-Netzwerk",
+    group: "Game-Server",
+    check: { type: "game", id: "stickfight" },
+    public: true,
+  },
+  {
+    id: "game-valheim",
+    name: "Aracle Valheim",
+    description: "Valheim mit Crossplay, Beitritt per Join-Code",
+    group: "Game-Server",
+    check: { type: "game", id: "valheim" },
+    public: true,
+  },
+  {
+    id: "game-ttt",
+    name: "Aracle TTT",
+    description: "Garry's Mod, play.aracle.ch:27015",
+    group: "Game-Server",
+    check: { type: "game", id: "ttt" },
+    public: true,
   },
   // Weitere Dienste aus dem Homelab, sobald sie eine öffentliche Adresse haben, z. B.:
   // { id: "panel", name: "Game-Panel", description: "Pterodactyl", group: "Infrastruktur",
@@ -78,7 +122,7 @@ export const SERVICES: Service[] = [
   //   check: { type: "http", url: "https://vault.aracle.cloud/alive" }, public: false },
 ];
 
-export const STATUS_GROUPS = ["Website & Apps", "Community", "Infrastruktur"] as const;
+export const STATUS_GROUPS = ["Website & Apps", "Community", "Game-Server", "Infrastruktur"] as const;
 
 /** Nach so vielen Fehlschlägen in Folge gilt ein Dienst als ausgefallen (je eine Minute). */
 export const FAILS_BEFORE_ALERT = 2;
