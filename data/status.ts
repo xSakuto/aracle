@@ -124,5 +124,6 @@ export const SERVICES: Service[] = [
 
 export const STATUS_GROUPS = ["Website & Apps", "Community", "Game-Server", "Infrastruktur"] as const;
 
-/** Nach so vielen Fehlschlägen in Folge gilt ein Dienst als ausgefallen (je eine Minute). */
-export const FAILS_BEFORE_ALERT = 2;
+/** Nach so vielen Fehlschlägen in Folge kommt ein Alarm und eine Meldung zum Prüfen (je eine Minute).
+ *  Öffentlich als Ausfall gilt sie erst, wenn ein Admin sie im Dashboard bestätigt. */
+export const FAILS_BEFORE_ALERT = 3;

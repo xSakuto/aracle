@@ -15,6 +15,20 @@ export async function sendTestAlert(): Promise<TestState> {
   return { ok: results.every((r) => r.ok), results, at: Date.now() };
 }
 
+// Störung bestätigen oder als Fehlalarm verwerfen. Erst bestätigte erscheinen auf /status.
+export async function reviewIncident(form: FormData): Promise<void> {
+  const { supabase } = await requireAdmin();
+  const id = Number(form.get("id"));
+  const review = String(form.get("review"));
+  if (!Number.isFinite(id) || !["confirmed", "rejected", "pending"].includes(review)) return;
+  await supabase
+    .from("status_incidents")
+    .update({ review, reviewed_at: review === "pending" ? null : new Date().toISOString() })
+    .eq("id", id);
+  revalidatePath("/status");
+  revalidatePath("/dashboard", "layout");
+}
+
 // Hinweis zu einer Störung, erscheint öffentlich auf /status
 export async function saveIncidentNote(_prev: SaveState, form: FormData): Promise<SaveState> {
   const { supabase } = await requireAdmin();

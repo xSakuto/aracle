@@ -32,11 +32,12 @@ export function message(e: StatusEvent, name: string) {
   }
   if (e.event === "down") {
     return {
-      title: `🔴 ${name} ist ausgefallen`,
+      title: `🔴 ${name} antwortet nicht`,
       text: [
         `${name} antwortet seit ${e.started_at ? time.format(new Date(e.started_at)) : "eben"} nicht mehr.`,
         e.detail ? `Grund: ${e.detail}` : "",
-        "Status: https://aracle.ch/status",
+        "Echter Ausfall? Im Dashboard bestätigen, erst dann steht er auf der Statusseite:",
+        "https://aracle.ch/dashboard/status",
       ].filter(Boolean).join("\n"),
       priority: "urgent",
     };
