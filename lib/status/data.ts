@@ -60,6 +60,17 @@ const toIncident = (r: IncidentRow): Incident => ({
   note: r.note,
 });
 
+// Minuten einer Störung, die auf einen Zürcher Tag fallen
+function downMinutes(incidents: Incident[], day: string) {
+  let min = 0;
+  for (const i of incidents) {
+    const from = new Date(i.startedAt).getTime();
+    const to = i.resolvedAt ? new Date(i.resolvedAt).getTime() : Date.now();
+    for (let t = from; t < to; t += 60_000) if (zurichDay(new Date(t)) === day) min++;
+  }
+  return min;
+}
+
 export async function getStatus(): Promise<StatusOverview> {
   const visible = SERVICES.filter((s) => s.public);
   const ids = visible.map((s) => s.id);
@@ -92,6 +103,8 @@ export async function getStatus(): Promise<StatusOverview> {
         .from("status_incidents")
         .select("id, service, started_at, resolved_at, detail, note")
         .in("service", ids)
+        // Öffentlich zählen nur Störungen, die ein Admin im Dashboard bestätigt hat
+        .eq("review", "confirmed")
         .gte("started_at", new Date(Date.now() - DAYS * 86_400_000).toISOString())
         .order("started_at", { ascending: false })
         .limit(100),
@@ -108,14 +121,18 @@ export async function getStatus(): Promise<StatusOverview> {
       if (s.planned) return { ...empty(s), state: "planned" };
       const last = checks.find((c) => c.service === s.id) ?? null;
       const open = inc.find((i) => i.service === s.id && !i.resolvedAt) ?? null;
+      const mine = inc.filter((i) => i.service === s.id);
       const bars = days.map((day): DayBar => {
         const r = dailyRows.find((d) => d.service === s.id && d.day === day);
         if (!r || !r.checks) return { day, checks: 0, ok: 0, uptime: null, avgLatency: null };
+        // Einzelne fehlgeschlagene Prüfungen zählen nicht. Gestört ist nur die Zeit
+        // in bestätigten Störungen, bei einer Prüfung pro Minute.
+        const down = Math.min(r.checks, downMinutes(mine, day));
         return {
           day,
           checks: r.checks,
-          ok: r.ok_checks,
-          uptime: r.ok_checks / r.checks,
+          ok: r.checks - down,
+          uptime: (r.checks - down) / r.checks,
           avgLatency: r.ok_checks ? Math.round(r.latency_sum / r.ok_checks) : null,
         };
       });

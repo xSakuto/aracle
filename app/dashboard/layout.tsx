@@ -22,6 +22,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
     openInquiries = count ?? 0;
   }
 
+  // Störungen, bei denen noch niemand entschieden hat, ob es ein echter Ausfall war
+  let statusPending = 0;
+  if (me?.is_admin) {
+    const { count } = await supabase
+      .from("status_incidents")
+      .select("id", { count: "exact", head: true })
+      .eq("review", "pending");
+    statusPending = count ?? 0;
+  }
+
   return (
     <div className="min-h-svh text-[0.875rem] tracking-normal md:grid md:grid-cols-[15rem_1fr]">
       <aside className="flex flex-col border-[#1c1e22] px-3 py-5 md:sticky md:top-0 md:h-svh md:border-r">
@@ -30,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <span className="text-muted">Team</span>
         </Link>
 
-        <DashNav admin={Boolean(me?.is_admin)} permissions={me?.permissions} badges={{ anfragen: openInquiries }} />
+        <DashNav admin={Boolean(me?.is_admin)} permissions={me?.permissions} badges={{ anfragen: openInquiries, status: statusPending }} />
         <form action={signOut} className="mt-1 md:hidden">
           <button type="submit" className="flex h-8 items-center rounded-[6px] px-3 text-muted hover:text-ink">
             Abmelden

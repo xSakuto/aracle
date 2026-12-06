@@ -109,7 +109,7 @@ export default async function StatusPage() {
       <section aria-labelledby="stoerungen" className="wrap mt-[var(--section)] grid gap-10 md:grid-cols-12">
         <div className="md:col-span-4">
           <h2 id="stoerungen" className="head">Störungen.</h2>
-          <p className="small mt-3 max-w-[30ch] text-muted">Alle Ausfälle der letzten 90 Tage, ab zwei Minuten am Stück.</p>
+          <p className="small mt-3 max-w-[30ch] text-muted">Alle bestätigten Ausfälle der letzten 90 Tage.</p>
         </div>
         <div className="md:col-span-7 md:col-start-6">
           {incidents.length === 0 ? (
@@ -161,7 +161,7 @@ function ServiceRow({ s }: { s: ServiceStatus }) {
           <dt className="sr-only">Verfügbarkeit 90 Tage</dt>
           <dd className="small nums text-muted">{s.state === "planned" ? "noch nicht in Betrieb" : s.uptime90 === null ? "–" : `${pct(s.uptime90)} in 90 Tagen`}</dd>
         </div>
-        {s.state === "up" && s.lastCheck?.detail && (
+        {s.state === "up" && s.lastCheck?.ok && s.lastCheck.detail && (
           <div>
             <dt className="sr-only">Details</dt>
             <dd className="small text-muted">{s.lastCheck.detail}</dd>

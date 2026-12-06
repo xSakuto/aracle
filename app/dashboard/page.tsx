@@ -183,7 +183,7 @@ export default async function DashboardPage() {
   // Alle Zahlen gleichzeitig laden, aber nur für Bereiche, die diese Person sehen darf.
   // Fehlt eine Tabelle, bleibt der Bereich einfach leer.
   const none = { data: null, error: null };
-  const [inq, news, people] = await Promise.all([
+  const [inq, news, people, statusQ] = await Promise.all([
     canInq
       ? supabase
           .from("inquiries")
@@ -199,7 +199,11 @@ export default async function DashboardPage() {
           .limit(100)
       : none,
     me.is_admin ? supabase.from("profiles").select("id, user_id, email, visible") : none,
+    me.is_admin
+      ? supabase.from("status_incidents").select("id", { count: "exact", head: true }).eq("review", "pending")
+      : { count: 0 },
   ]);
+  const statusPending = statusQ.count ?? 0;
   const inquiries = (inq.data ?? []) as Inquiry[];
   const posts = (news.data ?? []) as News[];
   const team = (people.data ?? []) as Person[];
@@ -220,6 +224,9 @@ export default async function DashboardPage() {
   const noLogin = team.filter((m) => !m.user_id).length;
 
   const todos: Todo[] = [
+    ...(statusPending
+      ? [{ text: statusPending === 1 ? "1 Statusmeldung prüfen: Ausfall oder nicht?" : `${statusPending} Statusmeldungen prüfen: Ausfall oder nicht?`, href: "/dashboard/status" }]
+      : []),
     ...(fresh.length
       ? [{ text: fresh.length === 1 ? "1 neue Anfrage beantworten" : `${fresh.length} neue Anfragen beantworten`, href: "/dashboard/anfragen" }]
       : []),
