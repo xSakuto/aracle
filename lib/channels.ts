@@ -21,13 +21,15 @@ export interface ChannelStat extends ChannelNumbers {
   url: string;
   /** Wann die Zahl geholt wurde */
   at: string;
+  /** Älter als eine Stunde, etwa weil die Plattform gerade drosselt. Wird dann einzeln angeschrieben. */
+  stale: boolean;
 }
 
 export interface BrandStats {
   views: number;
   followers: number;
   likes: number;
-  /** Ältester Stand unter den Kanälen, damit die Anzeige nie zu frisch behauptet */
+  /** Neuster Stand; Kanäle mit älteren Zahlen sind mit `stale` markiert */
   at: string;
   channels: ChannelStat[];
 }
@@ -93,7 +95,7 @@ async function twitch(c: ChannelSource): Promise<ChannelNumbers> {
 
 const LOADERS: Record<ChannelPlatform, (c: ChannelSource) => Promise<ChannelNumbers>> = { youtube, tiktok, twitch };
 
-async function loadChannel(c: ChannelSource): Promise<ChannelStat> {
+async function loadChannel(c: ChannelSource): Promise<Omit<ChannelStat, "stale">> {
   const base = { platform: c.platform, handle: c.handle, url: c.url };
   // Fehler werden bewusst geworfen: nur so behält der Cache den letzten guten Wert.
   const cached = unstable_cache(
@@ -110,13 +112,15 @@ async function loadChannel(c: ChannelSource): Promise<ChannelStat> {
 }
 
 export async function getChannelStats(brand: ChannelBrand): Promise<BrandStats> {
-  const channels = await Promise.all((CHANNELS[brand] as ChannelSource[]).map(loadChannel));
+  const loaded = await Promise.all((CHANNELS[brand] as ChannelSource[]).map(loadChannel));
+  const hourAgo = Date.now() - 3_600_000;
+  const channels = loaded.map((c) => ({ ...c, stale: c.at === SNAPSHOT_DATE || Date.parse(c.at) < hourAgo }));
   const sum = (k: "views" | "followers" | "likes") => channels.reduce((a, c) => a + (c[k] ?? 0), 0);
   return {
     views: sum("views"),
     followers: sum("followers"),
     likes: sum("likes"),
-    at: channels.map((c) => new Date(c.at).toISOString()).sort()[0],
+    at: channels.map((c) => new Date(c.at).toISOString()).sort().at(-1)!,
     channels,
   };
 }

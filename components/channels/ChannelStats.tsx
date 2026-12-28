@@ -13,6 +13,7 @@ const fmt = new Intl.NumberFormat("de-CH");
 const time = new Intl.DateTimeFormat("de-CH", {
   day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich",
 });
+const day = new Intl.DateTimeFormat("de-CH", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Zurich" });
 
 function detail(c: ChannelStat) {
   if (c.platform === "youtube") {
@@ -91,7 +92,7 @@ export default function ChannelStats({ brand, initial, title }: { brand: Channel
                 <span className="small block text-muted">@{c.handle}</span>
               </span>
               <span className="small nums col-start-2 row-start-2 text-ink/70 md:col-start-3 md:row-start-1">
-                {detail(c).filter(Boolean).join(", ")}
+                {[...detail(c), c.stale && `Stand ${day.format(new Date(c.at))}`].filter(Boolean).join(", ")}
               </span>
               <span className="nums col-start-3 row-start-1 text-right md:col-start-4">
                 <span className="font-semibold">{fmt.format(c.followers)}</span>{" "}
@@ -102,7 +103,8 @@ export default function ChannelStats({ brand, initial, title }: { brand: Channel
         ))}
       </ul>
       <p className="small mt-4 max-w-[62ch] text-muted">
-        Öffentliche Zahlen der Plattformen, alle zehn Minuten neu geholt. TikTok nennt Aufrufe nur für die
+        Öffentliche Zahlen, alle zehn Minuten neu abgefragt. Antwortet eine Plattform nicht, steht ihr letzter
+        Stand dabei. TikTok nennt Aufrufe nur für die
         neusten Videos, die echte Summe liegt also höher.
       </p>
     </section>
