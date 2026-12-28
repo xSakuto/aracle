@@ -89,6 +89,7 @@ export async function getExternalUpdates(slug: string, limit = 10): Promise<Proj
 const fmt = new Intl.NumberFormat("de-CH");
 /** 12'345 oder 1,2k für kleine Flächen */
 export function formatStat(n: number, compact = false) {
+  if (compact && n >= 1_000_000) return `${fmt.format(Math.round(n / 100_000) / 10)} Mio.`;
   if (compact && n >= 10000) return `${fmt.format(Math.round(n / 100) / 10)}k`;
   return fmt.format(n);
 }

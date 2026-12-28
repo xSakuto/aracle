@@ -31,7 +31,7 @@ export const CHANNELS = {
       platform: "tiktok",
       handle: "sakuto.mp4",
       url: "https://www.tiktok.com/@sakuto.mp4",
-      snapshot: { followers: 190, views: 121059, likes: 11800, videos: 9 },
+      snapshot: { followers: 190, likes: 11800 },
     },
     {
       platform: "twitch",
@@ -52,7 +52,7 @@ export const CHANNELS = {
       platform: "tiktok",
       handle: "swizzly690",
       url: "https://www.tiktok.com/@swizzly690",
-      snapshot: { followers: 2219, views: 115031, likes: 130400, videos: 10 },
+      snapshot: { followers: 2219, likes: 130400 },
     },
   ],
 } satisfies Record<string, ChannelSource[]>;

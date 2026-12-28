@@ -16,16 +16,12 @@ const time = new Intl.DateTimeFormat("de-CH", {
 const day = new Intl.DateTimeFormat("de-CH", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Zurich" });
 
 function detail(c: ChannelStat) {
-  if (c.platform === "youtube") {
-    return [c.views !== undefined && `${fmt.format(c.views)} Aufrufe`, c.videos !== undefined && `${fmt.format(c.videos)} Videos`];
-  }
-  if (c.platform === "tiktok") {
-    return [
-      c.views !== undefined && `${fmt.format(c.views)} Aufrufe (neuste ${c.videos ?? ""} Videos)`,
-      c.likes !== undefined && `${fmt.format(c.likes)} Likes`,
-    ];
-  }
-  return ["Livestreams"];
+  if (c.platform === "twitch") return ["Livestreams"];
+  return [
+    c.views !== undefined && `${fmt.format(c.views)} Aufrufe`,
+    c.videos !== undefined && `${fmt.format(c.videos)} Videos`,
+    c.likes !== undefined && `${fmt.format(c.likes)} Likes`,
+  ];
 }
 
 export default function ChannelStats({ brand, initial, title }: { brand: ChannelBrand; initial: BrandStats; title: string }) {
@@ -104,8 +100,8 @@ export default function ChannelStats({ brand, initial, title }: { brand: Channel
       </ul>
       <p className="small mt-4 max-w-[62ch] text-muted">
         Öffentliche Zahlen, alle zehn Minuten neu abgefragt. Antwortet eine Plattform nicht, steht ihr letzter
-        Stand dabei. TikTok nennt Aufrufe nur für die
-        neusten Videos, die echte Summe liegt also höher.
+        Stand dabei. Ältere TikTok-Videos werden
+        etwa einmal am Tag aufgefrischt.
       </p>
     </section>
   );
