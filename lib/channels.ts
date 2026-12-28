@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { CHANNELS, SNAPSHOT_DATE, type ChannelBrand, type ChannelPlatform, type ChannelSource } from "@/data/channels";
+import { TIKTOK_VIDEOS } from "@/data/tiktok-videos";
 
 // Öffentliche Zahlen von YouTube, TikTok und Twitch, alle zehn Minuten neu.
 // Antwortet eine Plattform nicht, bleibt ihr letzter guter Wert stehen.
@@ -8,14 +9,16 @@ export const CHANNEL_TTL = 600;
 
 export interface ChannelNumbers {
   followers: number;
-  /** YouTube: alle Aufrufe des Kanals. TikTok: nur die neusten Videos, mehr ist nicht öffentlich. */
+  /** YouTube: alle Aufrufe des Kanals. TikTok: Summe aller bekannten Videos. */
   views?: number;
   likes?: number;
   /** YouTube: Videos auf dem Kanal. TikTok: Videos, deren Aufrufe in `views` stecken. */
   videos?: number;
+  /** Nur TikTok: Aufrufe der neusten Videos nach ID */
+  plays?: Record<string, number>;
 }
 
-export interface ChannelStat extends ChannelNumbers {
+export interface ChannelStat extends Omit<ChannelNumbers, "plays"> {
   platform: ChannelPlatform;
   handle: string;
   url: string;
@@ -82,9 +85,51 @@ async function tiktok(c: ChannelSource): Promise<ChannelNumbers> {
     return m ? Number(m[1]) : undefined;
   };
   const followers = num("followerCount");
-  const plays = [...html.matchAll(/"playCount":(\d+)/g)].map((m) => Number(m[1]));
-  if (followers === undefined || plays.length === 0) throw new Error("TikTok-Einbettung ohne Zahlen");
-  return { followers, likes: num("heartCount"), views: plays.reduce((a, b) => a + b, 0), videos: plays.length };
+  // Pro Video steht die ID vor den Aufrufen
+  const plays: Record<string, number> = {};
+  let id = "";
+  for (const m of html.matchAll(/"id":"(\d+)"|"playCount":(\d+)/g)) {
+    if (m[1]) id = m[1];
+    else if (id) plays[id] = Number(m[2]);
+  }
+  if (followers === undefined || Object.keys(plays).length === 0) throw new Error("TikTok-Einbettung ohne Zahlen");
+  return { followers, likes: num("heartCount"), plays };
+}
+
+const DAY = 86_400;
+/** So viele ältere Videos darf ein Durchlauf höchstens neu laden, damit TikTok nicht drosselt */
+const REFRESH_PER_RUN = 3;
+let pauseUntil = 0;
+
+/** Alle Videos zusammen: neuste live, ältere höchstens einen Tag alt, sonst der Stand aus der Liste. */
+async function allTikToks(handle: string, newest: Record<string, number>) {
+  const known = TIKTOK_VIDEOS[handle] ?? {};
+  let budget = REFRESH_PER_RUN;
+  const older = await Promise.all(
+    Object.entries(known).filter(([id]) => !(id in newest)).map(async ([id, listed]) => {
+      const load = unstable_cache(
+        async () => {
+          // Läuft nur, wenn der Cache nichts Frisches hat
+          if (budget-- <= 0 || Date.now() < pauseUntil) throw new Error("später");
+          try {
+            const html = await text(`https://www.tiktok.com/@${handle}/video/${id}`);
+            const json = html.match(/id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+            const item = json && JSON.parse(json).__DEFAULT_SCOPE__?.["webapp.video-detail"]?.itemInfo?.itemStruct;
+            if (item?.id !== id || typeof item.stats?.playCount !== "number") throw new Error("Video ohne Zahlen");
+            return item.stats.playCount as number;
+          } catch (err) {
+            pauseUntil = Date.now() + CHANNEL_TTL * 1000;
+            throw err;
+          }
+        },
+        ["tiktok-video-v1", id],
+        { revalidate: DAY },
+      );
+      return [id, await load().catch(() => listed)] as const;
+    }),
+  );
+  const all = { ...Object.fromEntries(older), ...newest };
+  return { views: Object.values(all).reduce((a, b) => a + b, 0), videos: Object.keys(all).length };
 }
 
 async function twitch(c: ChannelSource): Promise<ChannelNumbers> {
@@ -100,14 +145,19 @@ async function loadChannel(c: ChannelSource): Promise<Omit<ChannelStat, "stale">
   // Fehler werden bewusst geworfen: nur so behält der Cache den letzten guten Wert.
   const cached = unstable_cache(
     async () => ({ ...(await LOADERS[c.platform](c)), at: new Date().toISOString() }),
-    ["channel-stats-v1", c.platform, c.handle],
+    ["channel-stats-v2", c.platform, c.handle],
     { revalidate: CHANNEL_TTL },
   );
+  const full = async ({ plays, ...n }: ChannelNumbers & { at: string }) => ({
+    ...base,
+    ...n,
+    ...(c.platform === "tiktok" && (await allTikToks(c.handle, plays ?? {}))),
+  });
   try {
-    return { ...base, ...(await cached()) };
+    return await full(await cached());
   } catch (err) {
     console.warn(`Kanalzahlen ${c.platform}/${c.handle}:`, (err as Error).message);
-    return { ...base, ...c.snapshot, at: SNAPSHOT_DATE };
+    return full({ ...c.snapshot, at: SNAPSHOT_DATE });
   }
 }
 
