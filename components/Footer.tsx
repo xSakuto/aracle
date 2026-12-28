@@ -6,7 +6,7 @@ import { WIGGIS } from "@/data/panorama/wiggis";
 
 const columns: { title: string; links: [string, string][] }[] = [
   { title: "Studio", links: [["Projekte", "/projekte"], ["Team", "/team"], ["Journey", "/history"], ["Brand", "/brand"], ["Mitmachen", "/apply"]] },
-  { title: "Marken", links: [["Aracle Cloud", "/hosting"], ["Highside", "/highside"], ["Swizzly", "/swizzly"], ["Beer Game", "/projekte/beer-game"], ["RexusMods", "/rexusmods"], ["AracleSMP", "/smp"], ["Community", "https://community.aracle.ch"], ["Zelda DE", "/zelda-de"]] },
+  { title: "Marken", links: [["Aracle Cloud", "/hosting"], ["Highside", "/highside"], ["Swizzly", "/swizzly"], ["Sakuto", "/projekte/sakuto"], ["Beer Game", "/beer"], ["RexusMods", "/rexusmods"], ["AracleSMP", "/smp"], ["Community", "https://community.aracle.ch"], ["Zelda DE", "/zelda-de"]] },
   { title: "Kontakt", links: [["Projekt anfragen", "/kontakt"], ["info@aracle.ch", "mailto:info@aracle.ch"], ["Discord", "https://discord.gg/BgpKdzBYtD"], ["Instagram", "https://www.instagram.com/aracle.ch/"]] },
   { title: "Intern", links: [["Team-Login", "/login"], ["Status", "/status"], ["Impressum", "/impressum"], ["Datenschutz", "/datenschutz"], ["AGB", "/agb"]] },
 ];
@@ -55,7 +55,7 @@ export default function Footer() {
       </div>
 
       <div className="wrap small mt-24 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-6 text-muted md:mt-40">
-        <p>© {new Date().getFullYear()} Aracle, CH-8750 Glarus</p>
+        <p>© {new Date().getFullYear()} J. Nef | Aracle, CH-8750 Glarus</p>
         <VisitorCounter />
         <p className="inline-flex items-center gap-[0.45em] text-ink/85">
           Made in Switzerland

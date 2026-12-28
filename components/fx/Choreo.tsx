@@ -181,17 +181,19 @@ export default function Choreo() {
       // Zahlen zählen hoch
       gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
         const end = parseFloat(el.dataset.count || "0");
+        // Tausender wie im HTML vom Server (846'451)
+        const show = (n: number) => n.toLocaleString("de-CH");
         if (reduce) {
-          el.textContent = String(end);
+          el.textContent = show(end);
           return;
         }
-        const obj = { v: el.dataset.countFrom ? parseFloat(el.dataset.countFrom) : 0 };
+        const obj = { v: 0 };
         gsap.to(obj, {
           v: end,
           duration: 1.8,
           ease: "power3.out",
           scrollTrigger: { trigger: el, start: "top 85%", once: true },
-          onUpdate: () => (el.textContent = String(Math.round(obj.v))),
+          onUpdate: () => (el.textContent = show(Math.round(obj.v))),
         });
       });
 

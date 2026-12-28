@@ -46,17 +46,17 @@ export default function HeroTechnical() {
         <div className="grid gap-8 pt-16 md:grid-cols-12 md:pt-24">
           <div className="md:col-span-8">
             <p className="kicker text-aqua" data-rise style={{ ["--i" as string]: 1 }}>
-              Creative thinking. Technical execution.
+              Create. Connect. Inspire.
             </p>
             <h1 id="hero-title" className="mega mt-4" data-split="load">
-              Create. Connect. Inspire.
+              Marken. Content. Server.
             </h1>
           </div>
           <div className="md:col-span-4 md:col-start-9 md:self-end" data-rise style={{ ["--i" as string]: 3 }}>
             <p className="text-ink/85">
-              Aracle ist ein Studio aus dem Glarnerland für Design und Technik,
-              und alles, was wir bauen, läuft am Ende auf unserer eigenen
-              Hardware.
+              Aracle ist ein kleines Studio aus Glarus. Wir bauen eigene Marken
+              wie Highside, machen Videos auf Sakuto und Swizzly und betreiben
+              Game-Server und Communitys auf eigener Hardware.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/projekte" className="btn">Projekte ansehen</Link>

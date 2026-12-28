@@ -2,6 +2,7 @@ import Panorama from "@/components/alpine/Panorama";
 import ProjectBrowser from "@/components/project/ProjectBrowser";
 import { TOEDI } from "@/data/panorama/toedi";
 import { PILLARS } from "@/data/projects";
+import { getChannelStats } from "@/lib/channels";
 import { getProjects } from "@/lib/projects";
 import { getTeam } from "@/lib/team";
 import type { TilePerson } from "@/components/project/ProjectTile";
@@ -16,7 +17,13 @@ export const metadata = {
 };
 
 export default async function ProjektePage() {
-  const [projects, headline, team] = await Promise.all([getProjects(), getHeadlineStats(), getTeam()]);
+  const [projects, headline, team, sakuto, swizzly] = await Promise.all([
+    getProjects(),
+    getHeadlineStats(),
+    getTeam(),
+    getChannelStats("sakuto"),
+    getChannelStats("swizzly"),
+  ]);
   // Wer an welchem Projekt arbeitet, für die Pille auf den Kacheln
   const people: Record<string, TilePerson[]> = {};
   for (const m of team) {
@@ -27,6 +34,8 @@ export default async function ProjektePage() {
   const stats = Object.fromEntries(
     Object.entries(headline).map(([slug, s]) => [slug, `${formatStat(s.value, true)} ${s.label}`]),
   );
+  stats.sakuto = `${formatStat(sakuto.views, true)} Aufrufe`;
+  stats.swizzly = `${formatStat(swizzly.views, true)} Aufrufe`;
   const used = PILLARS.filter((pl) => projects.some((p) => p.pillar === pl));
   const active = projects.filter((p) => p.status === "Aktiv").length;
   const first = Math.min(...projects.map((p) => Number(p.year)));

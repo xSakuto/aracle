@@ -1,30 +1,24 @@
 import Link from "next/link";
+import { formatStat } from "@/lib/stats";
 
-// Drei echte Zahlen, die hochzählen.
-export default function Numbers({ people, projects }: { people: number; projects: number }) {
-  const facts = [
-    { value: 2017, from: 1999, label: "Angefangen mit einem YouTube-Kanal" },
-    { value: projects, from: 0, label: "Marken und Projekte seither" },
-    { value: people, from: 0, label: "Leute im Team" },
-  ];
+// Echte Zahlen, die hochzählen. Aufrufe und Follower kommen live von den Plattformen.
+export default function Numbers({ facts }: { facts: { value: number; label: string }[] }) {
   return (
     <section aria-labelledby="numbers-title" className="wrap py-[var(--section)]">
       <p className="kicker text-aqua">Seit 2017</p>
       <h2 id="numbers-title" className="head mt-4 max-w-[18ch]" data-split>
-        From a Minecraft server to a studio.
+        From a YouTube channel to a studio.
       </h2>
-      <dl className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+      <dl className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
         {facts.map((f) => (
-          <div key={f.label} data-reveal>
-            <dt className="sr-only">{f.label}</dt>
+          <div key={f.label} data-reveal className="flex flex-col-reverse justify-end border-t border-line pt-6">
+            <dt className="lead mt-4 text-muted">{f.label}</dt>
             <dd
               data-count={f.value}
-              data-count-from={f.from}
-              className="nums border-t border-line pt-6 font-[family-name:var(--font-display)] text-[clamp(4rem,2rem+6vw,8rem)] font-[600] leading-[0.9] tracking-[-0.05em]"
+              className="nums font-[family-name:var(--font-display)] text-[clamp(3.5rem,1.5rem+6vw,7.5rem)] font-[600] leading-[0.9] tracking-[-0.05em]"
             >
-              {f.value}
+              {formatStat(f.value)}
             </dd>
-            <dd className="lead mt-4 text-muted">{f.label}</dd>
           </div>
         ))}
       </dl>

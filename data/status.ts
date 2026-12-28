@@ -86,7 +86,7 @@ export const SERVICES: Service[] = [
   {
     id: "game-astra",
     name: "Aracle Astra",
-    description: "Minecraft-Server im Netzwerk",
+    description: "Privater Vanilla+-Server für Freunde",
     group: "Game-Server",
     check: { type: "game", id: "astra" },
     public: true,

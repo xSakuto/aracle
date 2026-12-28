@@ -12,7 +12,7 @@ const sections: { n: string; id?: string; title: string; body: React.ReactNode }
         Verantwortlich für die Datenbearbeitung auf dieser Website ist:
         <br />
         <br />
-        J. Nef Aracle, Media &amp; Design, Joel-Sananda Nef
+        J. Nef | Aracle, Joel-Sananda Nef
         <br />
         Büel-Waid 12, 8750 Glarus, Schweiz
         <br />
@@ -133,7 +133,7 @@ export default function DatenschutzPage() {
           </section>
         ))}
         <p className="small text-muted">
-          Stand: November 2026. Gemäss Schweizer DSG (SR 235.1) sowie DSGVO (EU) 2016/679.
+          Stand: Dezember 2026. Gemäss Schweizer DSG (SR 235.1) sowie DSGVO (EU) 2016/679.
         </p>
       </div>
     </div>
