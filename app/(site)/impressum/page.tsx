@@ -4,7 +4,7 @@ const rows: [string, React.ReactNode][] = [
   [
     "Betreiber",
     <>
-      J. Nef Aracle, Media &amp; Design
+      J. Nef | Aracle
       <span className="small mt-0.5 block text-muted">Einzelfirma</span>
     </>,
   ],

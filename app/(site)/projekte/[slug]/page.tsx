@@ -11,7 +11,9 @@ import SectionIndex from "@/components/project/SectionIndex";
 import ProjectTile from "@/components/project/ProjectTile";
 import { getTeam } from "@/lib/team";
 import YouTubeFeed from "@/components/swizzly/YouTubeFeed";
+import ChannelStats from "@/components/channels/ChannelStats";
 import SakutoStage from "@/components/sakuto/SakutoStage";
+import { getChannelStats } from "@/lib/channels";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
@@ -114,11 +116,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   if (!p) notFound();
   if (p.landing) redirect(p.landing);
 
-  const [team, ownUpdates, externalUpdates, stats] = await Promise.all([
+  const [team, ownUpdates, externalUpdates, stats, channels] = await Promise.all([
     getTeam(),
     getProjectUpdates(slug),
     getExternalUpdates(slug),
     getProjectStats(slug),
+    slug === "sakuto" ? getChannelStats("sakuto") : null,
   ]);
   const updates = [...ownUpdates, ...externalUpdates].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const people = team.flatMap((m) => m.projects.filter((x) => x.slug === slug).map(() => m));
@@ -240,6 +243,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </header>
+
+      {/* Kanal-Projekte: zuerst die Zahlen und Videos, dann der Hintergrund */}
+      {channels && (
+        <>
+          <ChannelStats brand="sakuto" initial={channels} title="Alle Kanäle zusammen." />
+          <YouTubeFeed channelId="UCQmuxJXLoovdUOQcaQnyFTA" handle="@Sakuto.mp4" />
+        </>
+      )}
 
       <div className="wrap mt-12 grid gap-x-10 gap-y-12 md:mt-16 lg:grid-cols-12">
         {/* Eckdaten und Inhaltsverzeichnis, laufen auf grossen Bildschirmen mit */}
@@ -388,7 +399,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       </div>
 
       {p.slug === "sakuto" && <SakutoStage />}
-      {p.slug === "sakuto" && <YouTubeFeed channelId="UCQmuxJXLoovdUOQcaQnyFTA" handle="@Sakuto.mp4" />}
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="wrap mt-[var(--section)] border-t border-line pt-8">

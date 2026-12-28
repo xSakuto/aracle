@@ -1,8 +1,12 @@
 import Link from "next/link";
 import SocialIcon from "@/components/SocialIcon";
+import ChannelStats from "@/components/channels/ChannelStats";
 import YouTubeFeed from "@/components/swizzly/YouTubeFeed";
 import type { SocialType } from "@/data/socials";
+import { getChannelStats } from "@/lib/channels";
 import { SITE_URL } from "@/lib/site";
+
+export const revalidate = 600;
 
 const TITLE = "Swizzly · Motorrad- und Entertainment-Content aus Glarus";
 const DESCRIPTION =
@@ -64,7 +68,8 @@ const faq: { q: string; a: string }[] = [
 ];
 
 // Swizzly als eigene Landing Page: Bernstein, gross der Name, darunter die Kanäle.
-export default function SwizzlyPage() {
+export default async function SwizzlyPage() {
+  const stats = await getChannelStats("swizzly");
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -161,6 +166,8 @@ export default function SwizzlyPage() {
           ))}
         </ul>
       </section>
+
+      <ChannelStats brand="swizzly" initial={stats} title="Alle Kanäle zusammen." />
 
       <div className="wrap"><div className="rounded-[var(--radius)] border border-line bg-[#0b1115]/60 p-6 md:p-10"><YouTubeFeed channelId="UCM7MsGKJAniBSAloifLcJ-Q" handle="@swizzly690" /></div></div>
 

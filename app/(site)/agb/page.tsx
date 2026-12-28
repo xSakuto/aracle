@@ -14,7 +14,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
         Diese Bedingungen gelten für alle Game-Server und Hosting-Leistungen, die du bei Aracle Cloud
         bestellst, insbesondere über{" "}
         <a href="https://billing.aracle.ch" className="underline underline-offset-2 hover:text-ink">billing.aracle.ch</a>.
-        Anbieterin ist J. Nef Aracle, Media &amp; Design, Joel-Sananda Nef, Büel-Waid 12, 8750 Glarus, Schweiz.
+        Anbieterin ist J. Nef | Aracle, Joel-Sananda Nef, Büel-Waid 12, 8750 Glarus, Schweiz.
         Abweichende Bedingungen gelten nur, wenn wir sie schriftlich bestätigen.
       </>
     ),
@@ -80,7 +80,7 @@ export default function AgbPage() {
           </section>
         ))}
         <p className="small text-muted">
-          Stand: November 2026. Fragen an{" "}
+          Stand: Dezember 2026. Fragen an{" "}
           <a href="mailto:info@aracle.ch" className="underline underline-offset-2 hover:text-ink">info@aracle.ch</a>.
         </p>
       </div>

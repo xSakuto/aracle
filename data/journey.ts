@@ -159,4 +159,22 @@ export const journey: JourneyStage[] = [
       },
     ],
   },
+  {
+    year: "2026",
+    chapter: "One network",
+    items: [
+      {
+        name: "Milvia",
+        desc: "Eine inoffizielle Begleit-App für RS und WK, mit Reglementen, Armeewissen und eigenem Kompaniebau-Game.",
+        tag: "Aktiv",
+        project: "milvia",
+      },
+      {
+        name: "Aracle Minecraft-Netzwerk",
+        desc: "Aus einem Server wird ein Netzwerk: der SMP öffnet für alle und bekommt ein eigenes Wirtschaftssystem, dazu kommen Astra und Minigames.",
+        tag: "Aktiv",
+        project: "araclesmp",
+      },
+    ],
+  },
 ];
