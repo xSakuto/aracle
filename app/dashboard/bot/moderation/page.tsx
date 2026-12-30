@@ -1,36 +1,24 @@
 import ModerationView from "@/components/dashboard/bot/ModerationView";
-import { BotDown, BotShell } from "@/components/dashboard/bot/Shell";
-import { botFetch, type Moderation } from "@/lib/bot-api";
-import { botContext } from "../context";
+import { BOT_HEADS, BotDown, BotListSkeleton, BotShell } from "@/components/dashboard/bot/Shell";
+import type { Moderation } from "@/lib/bot-api";
+import { requirePermission } from "@/lib/session";
+import { botData } from "../context";
+import NavSlot from "../NavSlot";
 
 export const metadata = { title: "Moderation" };
 
 type Search = Promise<{ g?: string; ok?: string; fehler?: string }>;
 
+async function Log({ g }: { g?: string }) {
+  const res = await botData<Moderation>(g, (id) => `/api/site/moderation?g=${id}`);
+  return res.ok ? <ModerationView data={res.data} guildId={res.guild.id} /> : <BotDown message={res.message} />;
+}
+
 export default async function BotModerationPage({ searchParams }: { searchParams: Search }) {
-  const { g, ok, fehler } = await searchParams;
-  const ctx = await botContext(g);
-  const help = "Tickets sowie Bans, Kicks und Timeouts mit Moderator, Grund und Zeit.";
-
-  if (!ctx.health || !ctx.guild) {
-    return (
-      <BotShell title="Moderation" help={help}>
-        <BotDown message={ctx.error ?? "Der Bot ist auf keinem Server."} />
-      </BotShell>
-    );
-  }
-
-  let content: React.ReactNode;
-  try {
-    const data = await botFetch<Moderation>(`/api/site/moderation?g=${ctx.guild.id}`, { user: ctx.who });
-    content = <ModerationView data={data} guildId={ctx.guild.id} />;
-  } catch (err) {
-    content = <BotDown message={err instanceof Error ? err.message : "Unbekannter Fehler"} />;
-  }
-
+  const [{ g, ok, fehler }] = await Promise.all([searchParams, requirePermission("bot")]);
   return (
-    <BotShell title="Moderation" help={help} guilds={ctx.health.guilds} current={ctx.guild.id} version={ctx.health.version} flash={{ ok, fehler }}>
-      {content}
+    <BotShell head={BOT_HEADS.moderation} nav={<NavSlot g={g} />} flash={{ ok, fehler }} reloadKey={g ?? ""} skeleton={<BotListSkeleton avatar={false} />}>
+      <Log g={g} />
     </BotShell>
   );
 }

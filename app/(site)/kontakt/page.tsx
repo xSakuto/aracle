@@ -1,16 +1,17 @@
+import { COMPANY, mailto } from "@/data/company";
 import InquiryForm from "@/components/InquiryForm";
 import Contours from "@/components/alpine/Contours";
 
 export const metadata = {
   alternates: { canonical: "/kontakt" },
   title: "Kontakt",
-  description: "Projekt anfragen: Website, Branding, Video oder Hosting. Aracle, Creative & Technology Studio aus Glarus.",
+  description: "Projekt anfragen: Website, Branding, Video oder Hosting. Aracle aus Glarus.",
 };
 
 const direct: { label: string; value: string; href: string }[] = [
-  { label: "E-Mail", value: "info@aracle.ch", href: "mailto:info@aracle.ch" },
-  { label: "Discord", value: "Aracle Community", href: "https://discord.gg/BgpKdzBYtD" },
-  { label: "Instagram", value: "@aracle.ch", href: "https://www.instagram.com/aracle.ch/" },
+  { label: "E-Mail", value: COMPANY.email, href: mailto() },
+  { label: "Discord", value: "Aracle Community", href: COMPANY.discord },
+  { label: "Instagram", value: COMPANY.instagram.handle, href: COMPANY.instagram.url },
 ];
 
 export default async function KontaktPage({ searchParams }: { searchParams: Promise<{ typ?: string }> }) {
@@ -45,8 +46,8 @@ export default async function KontaktPage({ searchParams }: { searchParams: Prom
               </div>
             ))}
             <div className="flex items-baseline justify-between gap-6 border-b border-line py-4">
-              <dt className="text-muted">Studio</dt>
-              <dd className="text-right">Glarus, Schweiz</dd>
+              <dt className="text-muted">Ort</dt>
+              <dd className="text-right">{COMPANY.city}, {COMPANY.country}</dd>
             </div>
           </dl>
         </div>

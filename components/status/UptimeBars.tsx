@@ -9,7 +9,8 @@ const date = new Intl.DateTimeFormat("de-CH", { weekday: "short", day: "numeric"
 export function tone(uptime: number | null) {
   if (uptime === null) return "bg-line";
   if (uptime >= 0.995) return "bg-aqua";
-  if (uptime >= 0.95) return "bg-glow";
+  // Hell gegen etwas weniger hell sieht niemand, darum gedämpftes Rot
+  if (uptime >= 0.95) return "bg-danger/55";
   return "bg-danger";
 }
 

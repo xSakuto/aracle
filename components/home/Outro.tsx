@@ -1,3 +1,4 @@
+import { COMPANY, mailto } from "@/data/company";
 import Link from "next/link";
 import Contours from "@/components/alpine/Contours";
 
@@ -12,10 +13,10 @@ export default function Outro() {
       >
         <Contours label={false} />
       </div>
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_55%_at_50%_50%,rgb(11_17_21/0.94),rgb(11_17_21/0.4)_70%,transparent)]" />
-      <div className="wrap relative flex min-h-[86svh] flex-col items-center justify-center py-[var(--section)] text-center">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_55%_at_50%_50%,color-mix(in_srgb,var(--color-bg)_94%,transparent),color-mix(in_srgb,var(--color-bg)_40%,transparent)_70%,transparent)]" />
+      <div className="wrap relative flex min-h-[76svh] flex-col items-center justify-center py-[var(--section)] text-center">
         <p className="kicker text-aqua">Kontakt</p>
-        <h2 id="outro-title" className="mega mt-5 origin-bottom" data-grow>
+        <h2 id="outro-title" className="mega mt-5" data-split>
           Let&rsquo;s build something.
         </h2>
         <p className="lead mt-6 max-w-[34rem] text-ink/85">
@@ -24,7 +25,7 @@ export default function Outro() {
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <Link href="/kontakt" className="btn">Projekt anfragen</Link>
-          <a href="mailto:info@aracle.ch" className="btn-quiet">info@aracle.ch</a>
+          <a href={mailto()} className="btn-quiet">{COMPANY.email}</a>
         </div>
       </div>
     </section>

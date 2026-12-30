@@ -9,3 +9,11 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   anfragen: "Anfragen",
   projekte: "Projekte",
 };
+
+/** Darf die Person diesen Bereich sehen? Admins dürfen alles, ohne Profil geht nichts. */
+export function canAccess(
+  who: { is_admin: boolean; permissions: readonly Permission[] } | null | undefined,
+  perm: Permission,
+) {
+  return Boolean(who && (who.is_admin || who.permissions.includes(perm)));
+}

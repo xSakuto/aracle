@@ -80,7 +80,7 @@ export const projects: Project[] = [
     shortDescription:
       "Hosting und Server-Infrastruktur auf eigener Hardware. Die technische Basis aller Aracle-Projekte.",
     longDescription:
-      "Aracle Cloud ist die technische Basis des Studios: Hosting, Server-Management und Infrastruktur auf eigener Hardware, verwaltet direkt aus dem Aracle-Netzwerk. Was als Homelab begann, betreibt heute die Websites, Game-Server und Dienste der eigenen Projekte.",
+      "Aracle Cloud ist die technische Basis von Aracle: Hosting, Server-Management und Infrastruktur auf eigener Hardware, verwaltet direkt aus dem Aracle-Netzwerk. Was als Homelab begann, betreibt heute die Websites, Game-Server und Dienste der eigenen Projekte.",
     scope: ["Server-Betrieb", "Webhosting", "Game-Server", "Backups & Monitoring"],
     goal: "Eine eigene Infrastruktur betreiben, auf der alle Aracle-Projekte laufen, und sie als Hosting auch für andere nutzbar machen.",
     includes: [
@@ -305,7 +305,7 @@ export const projects: Project[] = [
     category: "Content, Gaming",
     status: "Aktiv",
     owner: "Joel Nef",
-    coverImage: "/images/sakuto/sakuto-hero-purple.png",
+    coverImage: "/images/sakuto/sakuto-hero-purple.webp",
     shortDescription:
       "Nintendo-Content, Videoessays und Streams auf dem Kanal, mit dem alles angefangen hat.",
     longDescription:
@@ -343,7 +343,7 @@ export const projects: Project[] = [
     category: "Community, Discord",
     status: "Aktiv",
     owner: "Lars & Joel Nef",
-    coverImage: "/images/zelda/zelda-cover.png",
+    coverImage: "/images/zelda/zelda-cover.webp",
     shortDescription:
       "Grösste deutsche Zelda-Community auf Discord: Theorien, Spiele, Speedruns und Nostalgie.",
     longDescription:
@@ -414,9 +414,9 @@ export const projects: Project[] = [
     shortDescription:
       "Konzept für Immobilienfotografie und virtuelle Rundgänge. Noch kein buchbares Angebot.",
     longDescription:
-      "Aracle Living ist ein Konzept, das den gestalterischen Anspruch des Studios auf Immobilien überträgt: Fotografie und virtuelle Rundgänge. Das Projekt ist in Planung und wird aktuell nicht als Dienstleistung angeboten.",
+      "Aracle Living ist ein Konzept, das den gestalterischen Anspruch von Aracle auf Immobilien überträgt: Fotografie und virtuelle Rundgänge. Das Projekt ist in Planung und wird aktuell nicht als Dienstleistung angeboten.",
     scope: ["Fotografie", "Konzept"],
-    goal: "Prüfen, wie sich der gestalterische Anspruch des Studios auf Immobilien übertragen lässt.",
+    goal: "Prüfen, wie sich der gestalterische Anspruch von Aracle auf Immobilien übertragen lässt.",
     includes: [
       { title: "Fotografie", text: "Erste Testaufnahmen von Innenräumen." },
       { title: "Virtuelle Rundgänge", text: "Als Idee im Konzept vorgesehen." },

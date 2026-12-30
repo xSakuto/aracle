@@ -1,3 +1,4 @@
+import { COMPANY, host } from "@/data/company";
 import type { ProjectUpdate } from "@/lib/projects";
 
 // Öffentliche Live-Zahlen der Projekte. Jede Quelle ist optional: antwortet sie
@@ -23,7 +24,7 @@ async function json<T>(url: string): Promise<T | null> {
   try {
     const res = await fetch(url, {
       next: { revalidate: HOUR },
-      headers: { "User-Agent": "aracle.ch (info@aracle.ch)" },
+      headers: { "User-Agent": `${host(COMPANY.url)} (${COMPANY.email})` },
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return null;

@@ -64,17 +64,17 @@ export default function Portrait({
       role="img"
       aria-label={`${name}, noch ohne Foto`}
       className={`portrait-empty @container relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden ${className}`}
-      style={{ background: `color-mix(in oklab, ${accent} 8%, #121a1f)` }}
+      style={{ background: `color-mix(in oklab, ${accent} 8%, #161617)` }}
     >
       {!small && (
         <span
           aria-hidden
           data-initials={initials(name)}
           className="portrait-initials relative p-[7%] font-[family-name:var(--font-display)] text-[clamp(1.25rem,12cqi,3.25rem)] font-bold leading-none tracking-[-0.03em]"
-          style={{ color: `color-mix(in oklab, ${accent} 35%, #9aa8ad)` }}
+          style={{ color: `color-mix(in oklab, ${accent} 35%, #a3a19c)` }}
         />
       )}
-      <div aria-hidden className="relative my-auto pb-[18%]" style={{ color: `color-mix(in oklab, ${accent} 30%, #c9d3d5)` }}>
+      <div aria-hidden className="relative my-auto pb-[18%]" style={{ color: `color-mix(in oklab, ${accent} 30%, #d3d1cc)` }}>
         <Ridge data={pk.view} peak={pk.peak} depths={[2, 1]} yMax={yMax} x0={x0} x1={x0 + w} drawn className="w-full" />
         {!small && (
           <p className="nums absolute right-[7%] top-0 text-[clamp(0.625rem,4cqi,0.8125rem)] text-ink/60">

@@ -1,0 +1,21 @@
+/* ---------- /apply ---------- */
+.role-card {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;
+  width: 100%; height: 100%; padding: 1.25rem; text-align: left; overflow: hidden;
+  border-radius: var(--radius); background: var(--color-surface);
+  transition: background-color 200ms ease, transform 200ms var(--ease-out);
+}
+.role-card::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--color-aqua); transform: scaleX(0); transform-origin: left; transition: transform 600ms var(--ease-out); }
+.role-card:hover { background: var(--color-raised); }
+.role-card:hover::after, .role-card[aria-pressed="true"]::after { transform: none; }
+.role-card[aria-pressed="true"] { background: var(--color-raised); }
+.role-card:active { transform: scale(0.985); }
+@media (min-width: 1024px) { .role-card { min-height: 17rem; padding: 1.75rem; } }
+
+.you-slot { transition: background-color 200ms ease, border-color 200ms ease; }
+.you-slot:hover { background: color-mix(in srgb, var(--color-aqua) 8%, transparent); border-color: var(--color-aqua); }
+.you-slot:active { opacity: 0.75; }
+@media (prefers-reduced-motion: reduce) { .role-card, .role-card::after { transition-duration: 1ms; } }
+
+/* In der schmalen Reihe auf dem Handy hat der Gipfelname keinen Platz */
+@media (max-width: 767px) { .apply-row .portrait-empty p { display: none; } }

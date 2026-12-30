@@ -1,10 +1,19 @@
-import Link from "next/link";
 import MemberView from "@/components/dashboard/bot/MemberView";
-import { BotDown, BotShell } from "@/components/dashboard/bot/Shell";
-import { botFetch, type MemberDetail } from "@/lib/bot-api";
-import { botContext } from "../../context";
+import { BOT_HEADS, BotDown, BotListSkeleton, BotShell } from "@/components/dashboard/bot/Shell";
+import { Problem } from "@/components/dashboard/ui/Page";
+import type { MemberDetail } from "@/lib/bot-api";
+import { requirePermission } from "@/lib/session";
+import { botData } from "../../context";
+import NavSlot from "../../NavSlot";
 
 export const metadata = { title: "Mitglied verwalten" };
+
+async function Member({ g, id }: { g?: string; id: string }) {
+  if (!/^\d{1,20}$/.test(id)) return <Problem title="Ungültige Mitglieds-ID" />;
+  const res = await botData<MemberDetail>(g, (guild) => `/api/site/member?g=${guild}&u=${id}`);
+  if (!res.ok) return <BotDown message={res.message} />;
+  return <MemberView d={res.data} guildId={res.guild.id} />;
+}
 
 export default async function BotMemberPage({
   params,
@@ -13,36 +22,17 @@ export default async function BotMemberPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ g?: string; ok?: string; fehler?: string }>;
 }) {
-  const { id } = await params;
-  const { g, ok, fehler } = await searchParams;
-  const ctx = await botContext(g);
-
-  if (!ctx.health || !ctx.guild) {
-    return (
-      <BotShell title="Mitglied verwalten">
-        <BotDown message={ctx.error ?? "Der Bot ist auf keinem Server."} />
-      </BotShell>
-    );
-  }
-
-  let content: React.ReactNode;
-  if (!/^\d{1,20}$/.test(id)) {
-    content = <BotDown message="Ungültige Mitglieds-ID." />;
-  } else {
-    try {
-      const d = await botFetch<MemberDetail>(`/api/site/member?g=${ctx.guild.id}&u=${id}`, { user: ctx.who });
-      content = <MemberView d={d} guildId={ctx.guild.id} />;
-    } catch (err) {
-      content = <BotDown message={err instanceof Error ? err.message : "Unbekannter Fehler"} />;
-    }
-  }
-
+  const [{ id }, { g, ok, fehler }] = await Promise.all([params, searchParams, requirePermission("bot")]);
+  const back = { href: `/dashboard/bot/mitglieder${g ? `?g=${encodeURIComponent(g)}` : ""}`, label: "Mitglieder" };
   return (
-    <BotShell title="Mitglied verwalten" guilds={ctx.health.guilds} current={ctx.guild.id} version={ctx.health.version} flash={{ ok, fehler }}>
-      <Link href={`/dashboard/bot/mitglieder?g=${ctx.guild.id}`} className="-mt-3 mb-6 block text-sm text-muted hover:text-ink">
-        Zurück zur Liste
-      </Link>
-      {content}
+    <BotShell
+      head={{ ...BOT_HEADS.member, back }}
+      nav={<NavSlot g={g} />}
+      flash={{ ok, fehler }}
+      reloadKey={`${g ?? ""}-${id}`}
+      skeleton={<BotListSkeleton rows={5} />}
+    >
+      <Member g={g} id={id} />
     </BotShell>
   );
 }

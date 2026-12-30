@@ -1,61 +1,53 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import WaitLink from "@/components/dashboard/ui/WaitLink";
 import { GLOBAL_SCOPE, type BotGuild } from "@/lib/bot-types";
 
-// Server-Wechsel und Reiter des Bot-Bereichs. Der gewählte Server bleibt in der Adresse (?g=).
+// Reiter und Server-Wechsel des Bot-Bereichs. Der gewählte Server bleibt in der Adresse (?g=).
 export default function BotNav({ guilds, current, version }: { guilds: BotGuild[]; current: string; version: string | null }) {
   const pathname = usePathname();
   const isGlobal = current === GLOBAL_SCOPE;
+  const present = guilds.filter((g) => g.present);
   // Mitglieder und Moderation gibt es nur pro Server: aus "Global" führen sie zum ersten Server.
-  const tabGuild = isGlobal ? guilds.find((g) => g.present)?.id ?? current : current;
-  const pill = (on: boolean) =>
-    `h-8 rounded-[6px] px-3 text-sm leading-8 transition-colors active:scale-[0.98] ${
-      on ? "bg-[#24272c] text-ink" : "text-muted hover:bg-[#16181b] hover:text-ink"
-    }`;
+  const tabGuild = isGlobal ? (present[0]?.id ?? current) : current;
+  const listPath = pathname.startsWith("/dashboard/bot/mitglieder/") ? "/dashboard/bot/mitglieder" : pathname;
   const tabs = [
-    { href: "/dashboard/bot", label: "Übersicht", on: pathname === "/dashboard/bot" },
-    { href: "/dashboard/bot/mitglieder", label: "Mitglieder", on: pathname.startsWith("/dashboard/bot/mitglieder") },
-    { href: "/dashboard/bot/moderation", label: "Moderation", on: pathname.startsWith("/dashboard/bot/moderation") },
+    { href: "/dashboard/bot", label: "Übersicht", on: pathname === "/dashboard/bot", g: current },
+    { href: "/dashboard/bot/mitglieder", label: "Mitglieder", on: pathname.startsWith("/dashboard/bot/mitglieder"), g: tabGuild },
+    { href: "/dashboard/bot/moderation", label: "Moderation", on: pathname.startsWith("/dashboard/bot/moderation"), g: tabGuild },
+  ];
+  const scopes = [
+    ...present.map((g) => ({ id: g.id, label: g.name, href: `${listPath}?g=${g.id}` })),
+    { id: GLOBAL_SCOPE, label: "Global", href: `/dashboard/bot?g=${GLOBAL_SCOPE}` },
   ];
 
   return (
-    <div className="mb-8">
-      <div className="flex flex-wrap items-center gap-2">
-        {guilds
-          .filter((g) => g.present)
-          .map((g) => (
-            <Link
-              key={g.id}
-              href={`${pathname.startsWith("/dashboard/bot/mitglieder/") ? "/dashboard/bot/mitglieder" : pathname}?g=${g.id}`}
-              aria-current={g.id === current ? "true" : undefined}
-              className={`h-8 rounded-[6px] px-3 text-sm leading-8 transition-colors active:scale-[0.98] ${
-                g.id === current ? "bg-[#24272c] text-ink" : "text-muted hover:bg-[#16181b] hover:text-ink"
-              }`}
-            >
-              {g.name}
-            </Link>
-          ))}
-        <Link href={`/dashboard/bot?g=${GLOBAL_SCOPE}`} aria-current={isGlobal ? "true" : undefined} className={pill(isGlobal)}>
-          Global
-        </Link>
-        {version && <span className="nums ml-auto text-xs text-muted">Bot v{version}</span>}
-      </div>
-      <nav aria-label="Bot-Bereich" className="mt-4 flex gap-1 border-b border-[#24272c]">
+    <div className="mb-7">
+      <nav aria-label="Bot-Bereich" className="dash-tabs">
         {tabs.map((t) => (
-          <Link
-            key={t.href}
-            href={`${t.href}?g=${t.href === "/dashboard/bot" ? current : tabGuild}`}
-            aria-current={t.on ? "page" : undefined}
-            className={`-mb-px border-b-2 px-3 pb-2.5 pt-1 text-sm transition-colors ${
-              t.on ? "border-aqua text-ink" : "border-transparent text-muted hover:text-ink"
-            }`}
-          >
+          <WaitLink key={t.href} href={`${t.href}?g=${t.g}`} wait aria-current={t.on ? "page" : undefined} className="dash-tab">
             {t.label}
-          </Link>
+          </WaitLink>
         ))}
       </nav>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6">
+        <span className="text-sm text-muted">Server</span>
+        <div role="group" aria-label="Server wählen" className="flex flex-wrap items-center gap-x-5">
+          {scopes.map((s) => (
+            <WaitLink
+              key={s.id}
+              href={s.href}
+              wait
+              aria-current={s.id === current ? "true" : undefined}
+              className={`inline-flex min-h-10 items-center gap-2 text-sm transition-colors active:opacity-70 ${s.id === current ? "text-aqua" : "text-muted hover:text-ink"}`}
+            >
+              {s.label}
+            </WaitLink>
+          ))}
+        </div>
+        {version && <span className="nums ml-auto text-sm text-muted">Bot v{version}</span>}
+      </div>
     </div>
   );
 }

@@ -1,1 +1,3 @@
-export const SITE_URL = "https://aracle.ch";
+import { COMPANY } from "@/data/company";
+
+export const SITE_URL = COMPANY.url;

@@ -15,10 +15,10 @@ function peopleLabel(people: TilePerson[]) {
 // Wer am Projekt arbeitet: Porträts übereinander und die Namen, als Glas-Pille auf dem Bild.
 function PeoplePill({ people }: { people: TilePerson[] }) {
   return (
-    <span className="absolute left-2.5 top-2.5 inline-flex max-w-[calc(100%-1.25rem)] items-center gap-2 rounded-full bg-[#0b1418]/55 py-1 pl-1 pr-3 text-[0.75rem] text-ink/95 ring-1 ring-white/10 backdrop-blur-md md:left-3 md:top-3">
+    <span className="absolute left-2.5 top-2.5 inline-flex max-w-[calc(100%-1.25rem)] items-center gap-2 rounded-full bg-bg/55 py-1 pl-1 pr-3 text-[0.75rem] text-ink/95 ring-1 ring-white/10 backdrop-blur-md md:left-3 md:top-3">
       <span className="flex -space-x-1.5">
         {people.slice(0, 3).map((m) => (
-          <Avatar key={m.slug} name={m.name} photo={m.photo} accent={m.accent} className="h-6 w-6 ring-2 ring-[#0b1418]" />
+          <Avatar key={m.slug} name={m.name} photo={m.photo} accent={m.accent} className="h-6 w-6 ring-2 ring-bg" />
         ))}
       </span>
       <span className="truncate">{peopleLabel(people)}</span>
@@ -64,8 +64,8 @@ export default function ProjectTile({
               style={p.coverPosition ? { objectPosition: p.coverPosition } : undefined}
               className="h-full w-full object-cover grayscale-[0.3] saturate-[0.85] transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]"
             />
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(155deg,rgb(143_214_211/0.9),transparent_62%)] mix-blend-multiply opacity-40" />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b1418]/90 via-[#0b1418]/15 to-transparent" />
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(155deg,color-mix(in_srgb,var(--color-aqua)_90%,transparent),transparent_62%)] mix-blend-multiply opacity-40" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-bg/90 via-bg/15 to-transparent" />
             {p.markTile ?? p.mark ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img

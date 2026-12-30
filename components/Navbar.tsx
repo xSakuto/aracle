@@ -15,7 +15,7 @@ const links = [
 ];
 
 // Eine Leiste auf dem Raster, das A in der Mitte, getragen von einer Haarlinie.
-// Der aktive Punkt ist ein Segment in Gletscherblau auf dieser Linie, wie die
+// Der aktive Punkt ist ein helles Segment auf dieser Linie, wie die
 // Gipfelmarken im Panorama. Auf dem Handy dieselbe Leiste: links der aktuelle
 // Bereich, rechts das Menü, das sich als Liste auf denselben Haarlinien öffnet.
 export default function Navbar() {

@@ -1,4 +1,4 @@
-import Descent from "@/components/alpine/Descent";
+import { ADDRESS_LINE, COMPANY, host, mailto } from "@/data/company";
 
 export const metadata = {
   alternates: { canonical: "/agb" },
@@ -13,8 +13,8 @@ const sections: { title: string; body: React.ReactNode }[] = [
       <>
         Diese Bedingungen gelten für alle Game-Server und Hosting-Leistungen, die du bei Aracle Cloud
         bestellst, insbesondere über{" "}
-        <a href="https://billing.aracle.ch" className="underline underline-offset-2 hover:text-ink">billing.aracle.ch</a>.
-        Anbieterin ist J. Nef | Aracle, Joel-Sananda Nef, Büel-Waid 12, 8750 Glarus, Schweiz.
+        <a href={COMPANY.billing} className="underline underline-offset-2 hover:text-ink">{host(COMPANY.billing)}</a>.
+        Anbieterin ist {COMPANY.legalName}, {COMPANY.owner}, {ADDRESS_LINE}.
         Abweichende Bedingungen gelten nur, wenn wir sie schriftlich bestätigen.
       </>
     ),
@@ -25,7 +25,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
   },
   {
     title: "Leistung",
-    body: "Wir stellen dir einen Server mit den Ressourcen des gewählten Pakets bereit (Arbeitsspeicher, Speicherplatz, Rechenleistung) und den Zugang über panel.aracle.ch. Die Server laufen auf eigener Hardware im Kanton Glarus. Wir geben uns Mühe, dass sie rund um die Uhr erreichbar sind, garantieren aber keine bestimmte Verfügbarkeit. Wartungen kündigen wir nach Möglichkeit vorher an.",
+    body: `Wir stellen dir einen Server mit den Ressourcen des gewählten Pakets bereit (Arbeitsspeicher, Speicherplatz, Rechenleistung) und den Zugang über ${host(COMPANY.panel)}. Die Server laufen auf eigener Hardware im Kanton Glarus. Wir geben uns Mühe, dass sie rund um die Uhr erreichbar sind, garantieren aber keine bestimmte Verfügbarkeit. Wartungen kündigen wir nach Möglichkeit vorher an.`,
   },
   {
     title: "Preise und Zahlung",
@@ -33,7 +33,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
   },
   {
     title: "Laufzeit und Kündigung",
-    body: "Die Laufzeit beträgt einen oder drei Monate, je nach Wahl bei der Bestellung, und verlängert sich automatisch um dieselbe Dauer. Du kannst jederzeit über billing.aracle.ch auf das Ende der laufenden Periode kündigen. Bereits bezahlte Zeiträume erstatten wir nicht zurück, ausser wir haben einen längeren Ausfall selbst verschuldet. Aus wichtigem Grund, etwa bei Verstössen gegen diese Bedingungen, können beide Seiten fristlos kündigen.",
+    body: `Die Laufzeit beträgt einen oder drei Monate, je nach Wahl bei der Bestellung, und verlängert sich automatisch um dieselbe Dauer. Du kannst jederzeit über ${host(COMPANY.billing)} auf das Ende der laufenden Periode kündigen. Bereits bezahlte Zeiträume erstatten wir nicht zurück, ausser wir haben einen längeren Ausfall selbst verschuldet. Aus wichtigem Grund, etwa bei Verstössen gegen diese Bedingungen, können beide Seiten fristlos kündigen.`,
   },
   {
     title: "Deine Pflichten",
@@ -69,7 +69,6 @@ export default function AgbPage() {
           <p className="lead mt-5 max-w-[28rem] text-muted" data-rise style={{ ["--i" as string]: 1 }}>
             Die Regeln für Game-Server und Hosting bei Aracle Cloud, kurz und verständlich.
           </p>
-          <Descent className="mt-14 hidden w-[12rem] md:block" />
         </div>
       </div>
       <div className="col-span-12 flex flex-col gap-12 md:col-span-6 md:col-start-7 md:pt-4">
@@ -81,7 +80,7 @@ export default function AgbPage() {
         ))}
         <p className="small text-muted">
           Stand: Dezember 2026. Fragen an{" "}
-          <a href="mailto:info@aracle.ch" className="underline underline-offset-2 hover:text-ink">info@aracle.ch</a>.
+          <a href={mailto()} className="underline underline-offset-2 hover:text-ink">{COMPANY.email}</a>.
         </p>
       </div>
     </div>

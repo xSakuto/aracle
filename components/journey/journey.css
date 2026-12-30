@@ -1,0 +1,28 @@
+/* ---------- /history: Bühne und Kapitel ----------
+   Die Bühne klebt per CSS, gescrollt wird ganz normal. Bewegt werden nur transform und opacity. */
+.jr-stage { position: sticky; top: 0; height: 46svh; overflow: hidden; background: var(--color-surface); isolation: isolate; z-index: 5; }
+.jr-img { opacity: 0; transform: scale(1.06); transition: opacity 700ms ease, transform 2200ms var(--ease-out); }
+.jr-img[data-on] { opacity: 1; transform: none; }
+.jr-year { grid-area: 1 / 1; opacity: 0; transform: translateY(0.18em); transition: opacity 260ms ease, transform 0s linear 260ms; }
+.jr-year[data-on] { opacity: 1; transform: none; transition: opacity 500ms ease 120ms, transform 800ms var(--ease-out) 120ms; }
+.jr-cap { grid-area: 1 / 1; opacity: 0; transition: opacity 300ms ease; }
+.jr-cap[data-on] { opacity: 1; }
+.jr-chapter { scroll-margin-top: calc(46svh + 1.5rem); }
+.jr-tick { position: relative; display: block; flex: 1; min-height: 2.75rem; }
+.jr-tick::before, .jr-tick::after { content: ""; position: absolute; inset: 50% 0 auto; height: 3px; }
+.jr-tick::before { background: rgb(243 241 236 / 0.28); transition: opacity 200ms ease; }
+.jr-tick::after { background: var(--color-aqua); transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--ease-out); }
+.jr-tick[data-done]::after { transform: none; }
+.jr-tick:hover::before { opacity: 0.4; }
+.jr-tick:active { opacity: 0.6; }
+.jr-item { transition: opacity 500ms ease; }
+@media (min-width: 1024px) {
+  .jr-stage { height: 100svh; }
+  .jr-chapter { min-height: 54svh; scroll-margin-top: 26svh; }
+  .js .jr-chapter:not([data-on]) .jr-item { opacity: 0.45; }
+  .js .jr-chapter:not([data-on]):focus-within .jr-item { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jr-img, .jr-year, .jr-cap, .jr-item, .jr-tick::after { transition-duration: 1ms !important; transition-delay: 0s !important; transform: none; }
+  .jr-tick:not([data-done])::after { transform: scaleX(0); }
+}

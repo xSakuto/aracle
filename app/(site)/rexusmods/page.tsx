@@ -1,4 +1,6 @@
-import Hud from "@/components/visuals/Hud";
+import { mailto } from "@/data/company";
+import World, { Lake } from "@/components/worlds/World";
+import Draft from "@/components/worlds/Draft";
 import { getProject } from "@/data/projects";
 import ProjectCredits from "@/components/project/ProjectCredits";
 import { SITE_URL } from "@/lib/site";
@@ -132,18 +134,20 @@ export default function RexusModsPage() {
     <div className="theme-rexus">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <header className="relative flex min-h-[86svh] flex-col overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-0 text-aqua">
-          <Hud className="absolute left-1/2 top-[46%] w-[max(100%,64rem)] -translate-x-1/2 -translate-y-1/2 opacity-60" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_55%_at_22%_70%,rgb(11_17_21/0.95),transparent_75%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg to-transparent" />
-        </div>
-
-        <div className="wrap relative mt-auto pb-16 pt-32 md:pb-20">
+      <World name="rexus" still>
+        <Draft
+          photo="/images/rexusmods/ambulanz-glarus-front.webp"
+          wire="/images/rexusmods/ambulanz-glarus-draht.webp"
+          position="50% 85%"
+          label="Zwischen Drahtgitter und fertigem Fahrzeug ziehen"
+        >
+          <Lake />
+          <div aria-hidden className="absolute inset-0 bg-bg/55" />
+        </Draft>
+        <div className="wrap pointer-events-none mt-auto pb-10 pt-32 md:pb-14 [&_a]:pointer-events-auto">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/rexusmods/rexusmods-logo.png" alt="RexusMods" width={600} height={326} className="mb-6 h-16 w-auto bg-transparent md:h-20" data-rise />
-          <p className="kicker text-aqua" data-rise>RexusMods · Wieder aktiv</p>
-          <h1 className="mega mt-5 max-w-[11ch]" data-split="load">Mods for GTA V. Now taking flight.</h1>
+          <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.75rem,1.4rem+4.2vw,6rem)] font-bold leading-[0.94] tracking-[-0.045em]" data-split="load">Mods for GTA V.<br />Now taking flight.</h1>
           <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between" data-rise style={{ ["--i" as string]: 2 }}>
             <p className="lead max-w-[36ch] text-ink/85">
               Gebäude, Lackierungen und Fahrzeuge für GTA V und FiveM. Neu kommen Add-ons für Flugsimulatoren dazu.
@@ -151,7 +155,7 @@ export default function RexusModsPage() {
             <a href="#arbeiten" className="btn self-start md:self-auto">Arbeiten ansehen</a>
           </div>
         </div>
-      </header>
+      </World>
 
       <section id="arbeiten" aria-label="Arbeiten" className="wrap scroll-mt-20 pb-[var(--section)]">
         {works.map((w, wi) => (
@@ -231,7 +235,7 @@ export default function RexusModsPage() {
             <p className="small text-muted">Gemacht von</p>
             <ProjectCredits slug="rexusmods" fallback={p?.team} />
           </div>
-          <a href="mailto:info@aracle.ch?subject=RexusMods" className="btn-quiet self-start md:self-auto">Schreib uns</a>
+          <a href={mailto("RexusMods")} className="btn-quiet self-start md:self-auto">Schreib uns</a>
         </div>
       </section>
     </div>

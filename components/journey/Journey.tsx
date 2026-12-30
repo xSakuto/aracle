@@ -5,223 +5,159 @@ import { useEffect, useRef, useState } from "react";
 import type { JourneyStage } from "@/data/journey";
 import { getProject, projectHref } from "@/data/projects";
 
-/**
- * The Aracle Journey: eine Weglinie, die sich beim Scrollen durch die Stationen zieht.
- * - Grundlinie gepunktet und zurückhaltend, der zurückgelegte Weg in Gletscherblau
- * - Ein Punkt wandert als "Wanderer" auf der Linie mit
- * - Erreichte Stationen werden hervorgehoben, die aktuelle am stärksten
- * Desktop: der Weg pendelt in Serpentinen zwischen den Stationen.
- * Mobile: der Weg läuft am linken Rand.
- */
-export default function Journey({ stages }: { stages: JourneyStage[] }) {
-  const root = useRef<HTMLDivElement>(null);
-  const base = useRef<SVGPathElement>(null);
-  const prog = useRef<SVGPathElement>(null);
-  const walker = useRef<SVGGElement>(null);
-  const [d, setD] = useState("");
-  const [box, setBox] = useState({ w: 0, h: 0 });
-  const [reached, setReached] = useState(-1);
-  const [current, setCurrent] = useState(-1);
+export type JourneyImage = { id: string; src: string; position?: string; caption: string };
 
-  // Pfad aus den Positionen der Stationen bauen
+/**
+ * Zehn Jahre als Bühne: links klebt ein Bild mit dem Jahr, rechts laufen die Kapitel.
+ * Das Jahr auf der Bühne folgt dem Kapitel in der Bildmitte. Wer mit der Maus auf ein
+ * Projekt zeigt, sieht dessen Bild. Jahre ohne eigenes Bild zeigen einen Glarner Gipfel.
+ */
+export default function Journey({
+  stages,
+  images,
+  yearImage,
+  ridges,
+  intro,
+  children,
+}: {
+  stages: JourneyStage[];
+  images: JourneyImage[];
+  /** Jahr zu Bild-ID; fehlt ein Jahr, kommt der Berg aus `ridges` */
+  yearImage: Record<string, string>;
+  ridges: Record<string, React.ReactNode>;
+  intro: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  const list = useRef<HTMLOListElement>(null);
+  const [active, setActive] = useState(0);
+  const [peek, setPeek] = useState<string | null>(null);
+
+  // Aktiv ist das letzte Kapitel, dessen Oberkante über der Leselinie liegt. Der Bereich reicht
+  // weit nach oben, damit das Jahr auch nach einem Sprung ans Seitenende stimmt.
+  // Auf dem Handy liegt die Linie unter der Bühne.
   useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const build = () => {
-      const r = el.getBoundingClientRect();
-      const nodes = Array.from(el.querySelectorAll<HTMLElement>("[data-node]"));
-      const pts = nodes.map((n) => {
-        const b = n.getBoundingClientRect();
-        return [b.left + b.width / 2 - r.left, b.top + b.height / 2 - r.top] as [number, number];
-      });
-      if (!pts.length) return;
-      const wide = innerWidth >= 768;
-      let path = `M${pts[0][0]} 0 L${pts[0][0]} ${pts[0][1]}`;
-      for (let i = 1; i < pts.length; i++) {
-        const [x0, y0] = pts[i - 1];
-        const [x1, y1] = pts[i];
-        const dy = y1 - y0;
-        if (wide) {
-          // Serpentine: über einen versetzten Zwischenpunkt, wie ein Bergpfad
-          const mx = (x0 + x1) / 2 + (i % 2 ? 1 : -1) * Math.min(64, r.width * 0.045); // bleibt im Mittelkorridor, kreuzt keinen Text
-          const my = y0 + dy / 2;
-          path += ` C${x0} ${y0 + dy * 0.28} ${mx} ${my - dy * 0.2} ${mx} ${my}`;
-          path += ` S${x1} ${y1 - dy * 0.28} ${x1} ${y1}`;
-        } else {
-          const sway = (i % 2 ? 1 : -1) * 8;
-          path += ` C${x0 + sway} ${y0 + dy * 0.4} ${x1 - sway} ${y1 - dy * 0.4} ${x1} ${y1}`;
-        }
-      }
-      const last = pts[pts.length - 1];
-      path += ` L${last[0]} ${r.height}`;
-      setBox({ w: r.width, h: r.height });
-      setD(path);
+    const els = Array.from(list.current?.children ?? []);
+    let io: IntersectionObserver | undefined;
+    const mq = matchMedia("(min-width: 1024px)");
+    const watch = () => {
+      io?.disconnect();
+      const above = new Set<number>();
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            const n = els.indexOf(e.target);
+            if (e.isIntersecting) above.add(n);
+            else above.delete(n);
+          }
+          setActive(Math.max(0, ...above));
+          setPeek(null);
+        },
+        { rootMargin: mq.matches ? "99999px 0px -54% 0px" : "99999px 0px -37% 0px" },
+      );
+      els.forEach((el) => io!.observe(el));
     };
-    build();
-    const ro = new ResizeObserver(build);
-    ro.observe(el);
-    document.fonts?.ready.then(build);
-    return () => ro.disconnect();
+    watch();
+    mq.addEventListener("change", watch);
+    return () => {
+      io?.disconnect();
+      mq.removeEventListener("change", watch);
+    };
   }, []);
 
-  // Fortschritt an den Scroll koppeln
-  useEffect(() => {
-    const el = root.current;
-    const p = prog.current;
-    const b = base.current;
-    if (!el || !p || !b || !d) return;
-    const len = p.getTotalLength();
-    p.style.strokeDasharray = `${len}`;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const nodes = Array.from(el.querySelectorAll<HTMLElement>("[data-node]"));
-    const nodeY = () => {
-      const r = el.getBoundingClientRect();
-      return nodes.map((n) => {
-        const nb = n.getBoundingClientRect();
-        return nb.top + nb.height / 2 - r.top;
-      });
-    };
-
-    if (reduce) {
-      p.style.strokeDashoffset = "0";
-      setReached(nodes.length - 1);
-      setCurrent(nodes.length - 1);
-      return;
-    }
-
-    let ys = nodeY();
-    let raf = 0;
-    let lastReached = -2;
-    let lastCurrent = -2;
-    // Länge entlang des Pfads für eine Höhe y finden (Pfad läuft monoton nach unten)
-    const lengthAtY = (y: number) => {
-      let lo = 0;
-      let hi = len;
-      for (let k = 0; k < 18; k++) {
-        const mid = (lo + hi) / 2;
-        if (p.getPointAtLength(mid).y < y) lo = mid;
-        else hi = mid;
-      }
-      return lo;
-    };
-
-    const tick = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      // Der "Wanderer" steht auf 60 % der Bildschirmhöhe
-      const y = Math.min(r.height, Math.max(0, innerHeight * 0.6 - r.top));
-      const l = lengthAtY(y);
-      p.style.strokeDashoffset = String(len - l);
-      const pt = p.getPointAtLength(l);
-      walker.current?.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
-      let reachedIdx = -1;
-      ys.forEach((ny, i) => {
-        if (ny <= y + 4) reachedIdx = i;
-      });
-      // Aktuell = die erreichte Station, die der Bildmitte am nächsten ist
-      let cur = reachedIdx;
-      if (reachedIdx < ys.length - 1 && reachedIdx >= 0) {
-        const next = ys[reachedIdx + 1];
-        if (next - y < innerHeight * 0.18) cur = reachedIdx + 1;
-      }
-      if (reachedIdx !== lastReached) {
-        lastReached = reachedIdx;
-        setReached(reachedIdx);
-      }
-      if (cur !== lastCurrent) {
-        lastCurrent = cur;
-        setCurrent(cur);
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    const onResize = () => {
-      ys = nodeY();
-      onScroll();
-    };
-    tick();
-    addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onResize);
-    return () => {
-      cancelAnimationFrame(raf);
-      removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onResize);
-    };
-  }, [d]);
+  const year = stages[active].year;
+  const shown = peek ?? yearImage[year] ?? null;
 
   return (
-    <div ref={root} className="journey relative">
-      <svg
-        aria-hidden
-        className="pointer-events-none absolute inset-0 overflow-visible"
-        width={box.w}
-        height={box.h}
-        viewBox={`0 0 ${box.w || 1} ${box.h || 1}`}
-      >
-        <path ref={base} d={d} fill="none" className="journey-base" />
-        <path ref={prog} d={d} fill="none" className="journey-progress" />
-        <g ref={walker} className="journey-walker">
-          <circle r="14" className="journey-walker-halo" />
-          <circle r="4.5" className="journey-walker-dot" />
-        </g>
-      </svg>
+    <div className="lg:grid lg:grid-cols-2">
+      <div className="jr-stage lg:self-start">
+        <div aria-hidden className="absolute inset-0 -z-10">
+          {Object.entries(ridges).map(([y, node]) => (
+            <div key={y} data-on={(!shown && y === year) || undefined} className="jr-img absolute inset-0 flex items-center text-ink/70">{node}</div>
+          ))}
+          {images.map((im, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={im.id}
+              src={im.src}
+              alt=""
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : undefined}
+              decoding="async"
+              data-on={im.id === shown || undefined}
+              style={{ objectPosition: im.position }}
+              className="jr-img absolute inset-0 h-full w-full object-cover"
+            />
+          ))}
+          <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#080809]/95 via-[#080809]/45 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-bg/80 to-transparent" />
+        </div>
 
-      <ol className="relative">
-        {stages.map((s, i) => {
-          const left = i % 2 === 0;
-          const isReached = i <= reached;
-          const isCurrent = i === current;
-          return (
-            <li
-              key={s.year}
-              data-state={isCurrent ? "current" : isReached ? "reached" : "ahead"}
-              className="journey-stage relative grid grid-cols-12 gap-x-3 py-14 md:gap-x-8 md:py-20"
-            >
-              {/* Station auf dem Weg */}
-              <span
-                data-node
-                aria-hidden
-                className={`journey-node absolute left-[14px] top-[4.6rem] -translate-x-1/2 md:top-[6.4rem] ${left ? "md:left-[53%]" : "md:left-[47%]"}`}
+        {/* Unten links bleibt frei, dort erscheint der Gruss der Seite */}
+        <div className="flex h-full flex-col px-[var(--margin)] pb-6 pt-16 lg:pb-28 lg:pt-20">
+          <nav aria-label="Jahre" className="flex gap-1 lg:gap-1.5">
+            {stages.map((s, i) => (
+              <a
+                key={s.year}
+                href={`#y${s.year}`}
+                aria-label={s.year}
+                aria-current={i === active ? "step" : undefined}
+                data-done={i <= active || undefined}
+                className="jr-tick"
               />
+            ))}
+          </nav>
+          <div aria-hidden className="small mt-auto mb-3 grid text-ink/80 lg:mb-6">
+            {images.map((im) => (
+              <span key={im.id} data-on={im.id === shown || undefined} className="jr-cap">{im.caption}</span>
+            ))}
+            <span className="invisible col-start-1 row-start-1">.</span>
+          </div>
+          <div aria-hidden className="nums grid font-[family-name:var(--font-display)] text-[clamp(5.5rem,17.5vw,17rem)] font-bold leading-[0.8] tracking-[-0.065em] max-lg:text-[clamp(5rem,28vw,10rem)]">
+            {stages.map((s, i) => (
+              <span key={s.year} data-on={i === active || undefined} className="jr-year">{s.year}</span>
+            ))}
+          </div>
+        </div>
+      </div>
 
-              <div
-                className={`col-span-12 pl-12 md:pl-0 ${
-                  left ? "md:col-span-5 md:col-start-8" : "md:col-span-5 md:col-start-1 md:text-right"
-                }`}
-              >
-                <p className="journey-year nums">{s.year}</p>
-                <h2 className="mt-2 text-[clamp(1.375rem,1rem+1vw,1.875rem)] font-[620] tracking-[-0.03em]">
-                  {s.chapter}
-                </h2>
-                <ul className={`mt-6 flex flex-col gap-6 ${left ? "" : "md:items-end"}`}>
-                  {s.items.map((it) => (
-                    <li key={it.name} className="journey-item max-w-[30rem]">
-                      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${left ? "" : "md:justify-end"}`}>
-                        <h3 className="text-[1.125rem] font-semibold tracking-[-0.015em]">
-                          {it.project ? (
-                            <Link href={projectHref(getProject(it.project) ?? { slug: it.project })} className="transition-colors hover:text-aqua">
-                              {it.name}
-                            </Link>
-                          ) : (
-                            it.name
-                          )}
-                        </h3>
-                        {it.tag && (
-                          <span className="rounded-full border border-line px-2.5 py-0.5 text-[0.75rem] text-muted">
-                            {it.tag}
-                          </span>
+      <div className="px-[var(--margin)] lg:pl-[clamp(2.5rem,5vw,6rem)]">
+        {intro}
+        <ol ref={list}>
+          {stages.map((s, i) => (
+            <li key={s.year} id={`y${s.year}`} data-on={i === active || undefined} className="jr-chapter border-t border-line py-10 lg:py-14">
+              <p className="nums font-medium text-aqua">{s.year}</p>
+              <h2 className="head mt-2">{s.chapter}</h2>
+              <ul className="mt-7 grid gap-7">
+                {s.items.map((it) => {
+                  const p = it.project ? getProject(it.project) : undefined;
+                  const has = p && images.some((im) => im.id === p.slug);
+                  return (
+                    <li
+                      key={it.name}
+                      className="jr-item max-w-[34rem]"
+                      onPointerEnter={(e) => { if (has && e.pointerType === "mouse") setPeek(p.slug); }}
+                      onPointerLeave={() => setPeek(null)}
+                      onFocus={() => { if (has) setPeek(p.slug); }}
+                      onBlur={() => setPeek(null)}
+                    >
+                      <h3 className="text-[1.1875rem] font-semibold tracking-[-0.015em]">
+                        {p ? (
+                          <Link href={projectHref(p)} className="link inline-flex min-h-11 items-center decoration-ink/35 lg:min-h-0">{it.name}</Link>
+                        ) : (
+                          it.name
                         )}
-                      </div>
-                      <p className="mt-1.5 text-ink/75">{it.desc}</p>
+                        {it.tag && it.tag !== "Aktiv" && it.tag !== "Kernmarke" && <span className="small ml-3 font-normal text-muted">{it.tag}</span>}
+                      </h3>
+                      <p className="mt-1.5 text-ink/80">{it.desc}</p>
                     </li>
-                  ))}
-                </ul>
-              </div>
+                  );
+                })}
+              </ul>
             </li>
-          );
-        })}
-      </ol>
+          ))}
+        </ol>
+        {children}
+      </div>
     </div>
   );
 }

@@ -76,7 +76,7 @@ export default function InquiryForm({
       </div>
 
       {state.status === "unavailable" && (
-        <div ref={alertRef} tabIndex={-1} role="alert" className="rounded-[var(--radius)] outline-none border border-glow/40 bg-glow/10 p-5">
+        <div ref={alertRef} tabIndex={-1} role="alert" className="rounded-[var(--radius)] outline-none border border-danger/40 bg-danger/10 p-5">
           <p className="font-medium">{state.reason}</p>
           <p className="mt-1 text-ink/80">
             Deine Angaben sind nicht verloren: Wir haben sie in eine E-Mail

@@ -1,11 +1,16 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import NewsForm from "@/components/dashboard/NewsForm";
+import { Notice, PageHead } from "@/components/dashboard/ui/Page";
+import SubmitButton from "@/components/dashboard/ui/SubmitButton";
 import { defaultSignature } from "@/data/news";
 import { getDiscordEmojis } from "@/lib/discord-emojis";
-import { NEWS_COLUMNS, rowToPost, type NewsRow } from "@/lib/news";
+import { EMPTY_ARTICLE, newsHref } from "@/data/news-article";
+import { rowToPost, withArticle, type NewsRow } from "@/lib/news";
+import { projectCards } from "@/lib/news-cards";
+import { getProjects } from "@/lib/projects";
 import { requirePermission } from "@/lib/session";
 import { isoToZurichLocal } from "@/lib/zurich-time";
+import { topicArts } from "../arts";
 import { deleteNews, saveNews } from "../actions";
 
 export const metadata = { title: "News bearbeiten" };
@@ -17,57 +22,62 @@ export default async function EditNewsPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ neu?: string }>;
 }) {
-  const { supabase, me } = await requirePermission("news");
-  const { id } = await params;
-  const { neu } = await searchParams;
-
-  const { data } = await supabase.from("news_posts").select(NEWS_COLUMNS).eq("id", id).maybeSingle();
+  const [{ supabase, me }, { id }, { neu }] = await Promise.all([requirePermission("news"), params, searchParams]);
+  const [{ data }, projects, emojis] = await Promise.all([
+    withArticle((columns) => supabase.from("news_posts").select(columns).eq("id", id).maybeSingle()),
+    getProjects(),
+    getDiscordEmojis(supabase),
+  ]);
   if (!data) notFound();
   const row = data as unknown as NewsRow;
   const post = rowToPost(row);
-  const emojis = await getDiscordEmojis(supabase);
+  const live = row.published && Date.parse(row.publish_at) <= Date.now();
 
   return (
-    <div className="max-w-[80rem]">
-      <Link href="/dashboard/news" className="text-sm text-muted hover:text-ink">Zurück zu News</Link>
-      <h1 className="mt-3 font-sans text-2xl font-medium tracking-normal">News bearbeiten</h1>
-      {neu && <p className="mt-2 text-sm text-muted">Angelegt. Als Entwurf gespeichert, bis du sie veröffentlichst.</p>}
-      <p className="dash-help mt-2">
-        Änderungen nach dem Veröffentlichen aktualisieren die Webseite. Bereits gepostete Discord-Nachrichten
-        bleiben unverändert.
-      </p>
+    <>
+      <PageHead
+        title="News bearbeiten"
+        help="Änderungen nach dem Veröffentlichen aktualisieren die Webseite. Bereits gepostete Discord-Nachrichten bleiben unverändert."
+        back={{ href: "/dashboard/news", label: "News" }}
+        action={live && <a href={newsHref(post)} target="_blank" rel="noopener" className="dash-btn-quiet">Auf der Website ansehen</a>}
+      />
+      {neu && (
+        <Notice>
+          {row.published ? "Angelegt und zur Veröffentlichung freigegeben." : "Angelegt. Bleibt ein Entwurf, bis du die News veröffentlichst."}
+        </Notice>
+      )}
 
-      <div className="mt-8">
-        <NewsForm
-          action={saveNews}
-          emojis={emojis}
-          defaultSignature={defaultSignature(me.slug, me.name, me.is_lead)}
-          canEditSignature={me.is_lead}
-          post={{
-            id: row.id,
-            topic: post.topic,
-            template: post.template,
-            title: post.title,
-            body: post.body,
-            signature: post.signature,
-            useEmbed: post.useEmbed,
-            imageUrl: post.imageUrl ?? "",
-            published: row.published,
-            publishLocal: isoToZurichLocal(row.publish_at),
-          }}
-        />
-      </div>
+      <NewsForm
+        action={saveNews}
+        emojis={emojis}
+        defaultSignature={defaultSignature(me.slug, me.name, me.is_lead)}
+        canEditSignature={me.is_lead}
+        projects={projectCards(projects)}
+        author={post.author}
+        arts={topicArts()}
+        post={{
+          id: row.id,
+          topic: post.topic,
+          template: post.template,
+          title: post.title,
+          body: post.body,
+          signature: post.signature,
+          useEmbed: post.useEmbed,
+          imageUrl: post.imageUrl ?? "",
+          published: row.published,
+          publishLocal: isoToZurichLocal(row.publish_at),
+          article: post.article ?? EMPTY_ARTICLE,
+        }}
+      />
 
-      <details className="mt-12 border-t border-[#24272c] pt-6">
-        <summary className="w-fit cursor-pointer text-sm text-danger underline-offset-4 hover:underline">
-          Beitrag löschen
-        </summary>
+      <details className="mt-8">
+        <summary className="w-fit cursor-pointer text-danger underline-offset-4 hover:underline active:opacity-70">Beitrag löschen</summary>
         <form action={deleteNews} className="mt-4 flex flex-wrap items-center gap-4">
           <input type="hidden" name="id" value={row.id} />
           <p className="dash-help">Das lässt sich nicht rückgängig machen. Bereits gepostete Discord-Nachrichten bleiben bestehen.</p>
-          <button type="submit" className="dash-btn-quiet">Ja, endgültig löschen</button>
+          <SubmitButton busy="Löscht…" className="dash-btn dash-btn-danger">Ja, endgültig löschen</SubmitButton>
         </form>
       </details>
-    </div>
+    </>
   );
 }

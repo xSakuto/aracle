@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { SHORTCODES, customEmojiTag, emojiUrl, type CustomEmoji } from "@/lib/emoji";
 
 // Klick fügt das Emoji an der Cursorposition ein: Server-Emojis als <:name:id>, Standard-Emojis direkt als Zeichen.
-export default function EmojiPicker({
+function EmojiPicker({
   emojis,
   onInsert,
 }: {
@@ -30,17 +30,15 @@ export default function EmojiPicker({
   );
 
   const tabCls = (on: boolean) =>
-    `h-8 rounded-[6px] px-3 text-sm transition-colors active:scale-[0.98] ${
-      on ? "bg-[#24272c] text-ink" : "text-muted hover:text-ink"
-    }`;
+    `h-10 rounded-[var(--radius)] px-3 text-sm transition-colors active:opacity-70 ${on ? "bg-raised text-ink" : "text-muted hover:text-ink"}`;
 
   return (
-    <div className="rounded-[10px] border border-[#24272c]">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#24272c] p-2">
-        <button type="button" className={tabCls(tab === "server")} onClick={() => setTab("server")}>
+    <div className="rounded-[var(--radius)] border border-line">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line p-2">
+        <button type="button" className={tabCls(tab === "server")} aria-pressed={tab === "server"} onClick={() => setTab("server")}>
           Server ({emojis.length})
         </button>
-        <button type="button" className={tabCls(tab === "standard")} onClick={() => setTab("standard")}>
+        <button type="button" className={tabCls(tab === "standard")} aria-pressed={tab === "standard"} onClick={() => setTab("standard")}>
           Standard
         </button>
         <label className="sr-only" htmlFor="emoji-search">Emoji suchen</label>
@@ -48,10 +46,14 @@ export default function EmojiPicker({
           id="emoji-search"
           type="search"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            e.stopPropagation();
+            setQ(e.target.value);
+          }}
+          onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
           placeholder="Emoji suchen"
           autoComplete="off"
-          className="dash-input ml-auto !h-8 max-w-[12rem]"
+          className="dash-input ml-auto !h-10 max-w-[12rem]"
         />
       </div>
 
@@ -76,7 +78,7 @@ export default function EmojiPicker({
                       aria-label={`Emoji ${e.name} einfügen`}
                       onMouseDown={(ev) => ev.preventDefault()}
                       onClick={() => onInsert(customEmojiTag(e))}
-                      className="grid h-9 w-9 place-items-center rounded-[6px] transition-colors hover:bg-[#24272c] active:scale-90"
+                      className="grid h-9 w-9 place-items-center rounded-[6px] transition-colors hover:bg-raised active:opacity-60"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={emojiUrl(e.id, e.animated, 48)} alt="" loading="lazy" className="h-7 w-7 bg-transparent object-contain" />
@@ -98,7 +100,7 @@ export default function EmojiPicker({
                 aria-label={`Emoji ${name} einfügen`}
                 onMouseDown={(ev) => ev.preventDefault()}
                 onClick={() => onInsert(char)}
-                className="grid h-9 w-9 place-items-center rounded-[6px] text-xl transition-colors hover:bg-[#24272c] active:scale-90"
+                className="grid h-9 w-9 place-items-center rounded-[6px] text-xl transition-colors hover:bg-raised active:opacity-60"
               >
                 {char}
               </button>
@@ -109,3 +111,5 @@ export default function EmojiPicker({
     </div>
   );
 }
+
+export default memo(EmojiPicker);

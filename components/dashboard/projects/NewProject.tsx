@@ -1,28 +1,33 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { createProject } from "@/app/dashboard/projekte/actions";
+import WaitLink from "@/components/dashboard/ui/WaitLink";
 
 // Neues Projekt: nur der Titel, der Rest folgt auf der Projektseite im Dashboard.
+// Offen ist es über die Adresse (?neu=1), damit Schnellsuche und Übersicht direkt hierher führen.
 export default function NewProject() {
-  const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(createProject, {});
-  if (!open) {
-    return (
-      <button type="button" className="dash-btn" onClick={() => setOpen(true)}>
-        Neues Projekt
-      </button>
-    );
-  }
   return (
-    <form action={action} className="flex flex-wrap items-start gap-2">
-      <div>
-        <label htmlFor="np-title" className="sr-only">Titel</label>
-        <input id="np-title" name="title" required minLength={2} maxLength={80} autoFocus placeholder="Titel des Projekts" className="dash-input w-64" />
-        {state.error && <p role="alert" className="mt-1 text-xs text-danger">{state.error}</p>}
+    <form action={action} className="dash-panel mb-5">
+      <label htmlFor="np-title" className="dash-label">Titel des neuen Projekts</label>
+      <div className="flex flex-wrap gap-2">
+        <input
+          id="np-title"
+          name="title"
+          required
+          minLength={2}
+          maxLength={80}
+          autoFocus
+          aria-invalid={Boolean(state.error)}
+          aria-describedby="np-help"
+          className="dash-input sm:!w-80"
+        />
+        <button type="submit" disabled={pending} className="dash-btn">{pending ? "Legt an…" : "Projekt anlegen"}</button>
+        <WaitLink href="/dashboard/projekte" className="dash-btn-quiet">Abbrechen</WaitLink>
       </div>
-      <button type="submit" disabled={pending} className="dash-btn">Anlegen</button>
-      <button type="button" className="dash-btn-quiet" onClick={() => setOpen(false)}>Abbrechen</button>
+      <p id="np-help" className="dash-help mt-2">Bleibt versteckt, bis du es auf der Projektseite freigibst.</p>
+      {state.error && <p role="alert" className="mt-2 text-danger">{state.error}</p>}
     </form>
   );
 }

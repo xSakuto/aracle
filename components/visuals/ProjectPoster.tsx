@@ -5,9 +5,9 @@ import { PILLAR_MOUNTAIN } from "@/lib/mountains";
 // Typografisches Projektplakat für Projekte ohne eigenes Foto:
 // Titel, Kategorie und der Glarner Gipfel des Bereichs. Kein Stockfoto.
 const tones = {
-  slate: { bg: "#151d22", ink: "var(--color-ink)", line: "var(--color-aqua)" },
-  glacier: { bg: "#8fd6d3", ink: "#0b1418", line: "#0b1418" },
-  glow: { bg: "#f2a98f", ink: "#0b1418", line: "#0b1418" },
+  slate: { bg: "#1a1a1b", ink: "var(--color-ink)", line: "var(--color-aqua)" },
+  glacier: { bg: "#f3f1ec", ink: "#0d0d0e", line: "#0d0d0e" },
+  glow: { bg: "#c4c0b7", ink: "#0d0d0e", line: "#0d0d0e" },
 } as const;
 
 export default function ProjectPoster({

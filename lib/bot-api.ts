@@ -25,6 +25,10 @@ const secret = cache(async (): Promise<string> => {
   return data as string;
 });
 
+/** Lesen darf nicht lange aufhalten. Aktionen (z. B. Ränge abgleichen) brauchen mehr Zeit. */
+const READ_TIMEOUT = 8_000;
+const ACTION_TIMEOUT = 25_000;
+
 export async function botFetch<T>(
   path: string,
   opts: { method?: "GET" | "POST"; body?: unknown; user: string; timeoutMs?: number },
@@ -41,7 +45,7 @@ export async function botFetch<T>(
       method,
       body: body || undefined,
       cache: "no-store",
-      signal: AbortSignal.timeout(opts.timeoutMs ?? 25_000),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? (method === "GET" ? READ_TIMEOUT : ACTION_TIMEOUT)),
       headers: {
         "Content-Type": "application/json",
         "X-Site-Ts": ts,

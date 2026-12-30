@@ -1,4 +1,7 @@
+import { COMPANY } from "@/data/company";
 import Link from "next/link";
+import World, { Scene, Shade } from "@/components/worlds/World";
+import { Slices } from "@/components/worlds/effects";
 import SocialIcon from "@/components/SocialIcon";
 import ChannelStats from "@/components/channels/ChannelStats";
 import YouTubeFeed from "@/components/swizzly/YouTubeFeed";
@@ -88,7 +91,7 @@ export default async function SwizzlyPage() {
       {
         "@type": "Person",
         "@id": `${SITE_URL}/swizzly#person`,
-        name: "Joel-Sananda Nef",
+        name: COMPANY.owner,
         alternateName: ["Swizzly", "Swizzly690"],
         url: `${SITE_URL}/swizzly`,
         jobTitle: "Content Creator",
@@ -112,37 +115,28 @@ export default async function SwizzlyPage() {
     <div className="theme-swizzly">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <header className="relative flex min-h-[92svh] flex-col overflow-hidden">
-        <div aria-hidden className="absolute inset-0">
+      <World name="swizzly">
+        <Scene>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/Brand_assets/images/heros/highside.jpg"
-            alt=""
-            width={1600}
-            height={1067}
-            fetchPriority="high"
-            data-parallax="0.1"
-            className="h-[112%] w-full object-cover grayscale"
-          />
-          <div className="absolute inset-0 bg-[#ffb547]/25 mix-blend-multiply" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-bg)_10%,rgb(11_17_21/0.55)_55%,rgb(11_17_21/0.35))]" />
-        </div>
+          <img src="/images/swizzly/moto-sunset.webp" alt="" width={1182} height={2100} fetchPriority="high" className="h-full w-full object-cover object-[50%_46%]" />
+          <Slices />
+          <Shade />
+        </Scene>
 
-        <div className="wrap relative mt-auto pb-14 pt-32 md:pb-20">
-          <p className="kicker text-aqua" data-rise>Content Creator aus Glarus</p>
+        <div className="wrap mt-auto pb-10 pt-28 md:pb-14">
           <h1 className="mt-4 font-[family-name:var(--font-display)] text-[clamp(4.5rem,1rem+14vw,15rem)] font-black leading-[0.82] tracking-[-0.055em]" data-split="load">
             Swizzly
           </h1>
-          <div className="mt-8 flex flex-col gap-6 border-t border-ink/15 pt-6 md:flex-row md:items-end md:justify-between" data-rise style={{ ["--i" as string]: 2 }}>
+          <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between" data-rise style={{ ["--i" as string]: 2 }}>
             <p className="lead max-w-[34ch] text-ink/90">
-              Kurze Videos über Motorrad, Entertainment und alles rund um die RS, ehrlich und ohne Filter.
+              Kurze Videos aus Glarus über Töff, Entertainment und alles rund um die RS, ehrlich und ohne Filter.
             </p>
             <a href="https://www.youtube.com/@swizzly690" target="_blank" rel="noopener noreferrer" className="btn self-start md:self-auto">
               Auf YouTube ansehen <span aria-hidden>↗</span>
             </a>
           </div>
         </div>
-      </header>
+      </World>
 
       <section aria-label="Kanäle" className="wrap">
         <ul className="grid border-y border-line sm:grid-cols-2 lg:grid-cols-4">
@@ -169,20 +163,21 @@ export default async function SwizzlyPage() {
 
       <ChannelStats brand="swizzly" initial={stats} title="Alle Kanäle zusammen." />
 
-      <div className="wrap"><div className="rounded-[var(--radius)] border border-line bg-[#0b1115]/60 p-6 md:p-10"><YouTubeFeed channelId="UCM7MsGKJAniBSAloifLcJ-Q" handle="@swizzly690" /></div></div>
+      <YouTubeFeed channelId="UCM7MsGKJAniBSAloifLcJ-Q" handle="@swizzly690" />
 
-      <section aria-label="Unterwegs" className="wrap py-[var(--section)]">
-        <div className="overflow-hidden rounded-[var(--radius)] border border-line bg-[#0b1115]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/swizzly/moto-sunset.webp"
-            alt="Motorrad im Sonnenuntergang auf einem Bergkamm"
-            width={1200}
-            height={2132}
-            loading="lazy"
-            className="mx-auto aspect-[4/5] w-full max-w-[32rem] object-cover object-[50%_58%]"
-          />
-        </div>
+      <section aria-label="Unterwegs" className="pb-[var(--section)]">
+        <ul className="pane px-[var(--margin)] md:px-0">
+          {[
+            ["pane-a", "/images/swizzly/ktm-road.webp", "KTM am Strassenrand vor Tannen und Bergen"],
+            ["pane-b", "/images/swizzly/ktm-mountain.webp", "Fahrer mit schwarzem Helm auf einer orangen KTM vor verschneiten Felsen"],
+            ["pane-c", "/images/swizzly/moto-sunset.webp", "Motorrad im Sonnenuntergang auf einem Bergkamm"],
+          ].map(([cls, src, alt]) => (
+            <li key={src} className={cls}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={alt} loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="rs-title" className="wrap grid gap-10 py-[var(--section)] md:grid-cols-12">

@@ -1,5 +1,9 @@
-import JoinForm from "@/components/JoinForm";
+import "@/components/apply/apply.css";
+import Link from "next/link";
+import ApplyFlow from "@/components/apply/ApplyFlow";
+import DuoPortrait from "@/components/DuoPortrait";
 import { APPLY_ROLES } from "@/data/apply";
+import { getTeam } from "@/lib/team";
 
 export const metadata = {
   alternates: { canonical: "/apply" },
@@ -7,42 +11,48 @@ export const metadata = {
   description: "Aracle sucht Leute für Programmierung, Grafik, Webdesign, Moderation und Community-Management. Bewirb dich direkt.",
 };
 
-// Bewerbungsseite: links wer gesucht wird, rechts das Formular.
+// Mitmachen: das Team in einer Reihe mit einem freien Platz, dann Bereich wählen und bewerben.
 export default async function ApplyPage({ searchParams }: { searchParams: Promise<{ bereich?: string }> }) {
-  const { bereich } = await searchParams;
-  return (
-    <div className="wrap pb-[var(--section)] pt-28 md:pt-36">
-      <div className="grid gap-8 md:grid-cols-12 md:items-end">
-        <div className="md:col-span-8">
-          <p className="kicker text-aqua" data-rise>Mitmachen</p>
-          <h1 className="mega mt-5" data-split="load">Join Aracle.</h1>
-        </div>
-        <p className="text-ink/85 md:col-span-4" data-rise style={{ ["--i" as string]: 2 }}>
-          Egal ob du designst, programmierst oder einfach mithelfen willst, bei Aracle arbeitest du
-          an Projekten, die am Ende wirklich online gehen.
-        </p>
-      </div>
+  const [{ bereich }, all] = await Promise.all([searchParams, getTeam()]);
+  const team = all.filter((m) => m.listed).slice(0, 5);
+  const role = APPLY_ROLES.some((r) => r.key === bereich) ? bereich : undefined;
 
-      <div className="mt-16 grid gap-12 border-t border-line pt-10 md:mt-20 md:grid-cols-12">
-        <div className="md:col-span-4">
-          <h2 className="head">Wie kannst du mitmachen?</h2>
-          <p className="mt-4 text-ink/80">
-            Wir suchen Leute für Programmierung, Grafik, Webdesign, Moderation oder Community-Management,
-            also such dir einen Bereich aus und bewirb dich direkt.
+  return (
+    <div className="wrap pb-[var(--section)] pt-24 md:pt-28">
+      <header>
+        <div className="grid gap-x-8 gap-y-5 md:grid-cols-12 md:items-end">
+          <h1 className="mega md:col-span-7" data-split="load">Join Aracle.</h1>
+          <p className="lead max-w-[36ch] text-ink/85 md:col-span-5" data-rise style={{ ["--i" as string]: 2 }}>
+            Du designst, programmierst oder packst gern mit an? Dann bist du bei uns richtig. Was wir bauen, geht am Ende auch wirklich online.
           </p>
-          <ul className="mt-8 border-b border-line">
-            {APPLY_ROLES.map((r) => (
-              <li key={r.key} className="border-t border-line py-4">
-                <p className="font-medium">{r.label}</p>
-                <p className="small mt-1 text-ink/70">{r.text}</p>
-              </li>
-            ))}
-          </ul>
         </div>
-        <div className="md:col-span-7 md:col-start-6">
-          <JoinForm defaultRole={bereich} />
-        </div>
-      </div>
+
+        <ul
+          className="apply-row mt-9 grid grid-cols-4 gap-2 md:mt-12 md:grid-cols-[repeat(var(--n),minmax(0,1fr))] md:gap-4"
+          style={{ ["--n" as string]: team.length + 1 }}
+        >
+          {team.map((m, i) => (
+            <li key={m.id} data-rise style={{ ["--i" as string]: i + 2 }}>
+              <Link href={`/team/${m.slug}`} className="duo-host group block active:opacity-80">
+                <DuoPortrait name={m.name} photo={m.photo} accent={m.accent} sizes="(min-width: 768px) 25vw, 25vw" className="rounded-[var(--radius)]" />
+                <span className="mt-2.5 block truncate text-[0.875rem] font-medium transition-colors group-hover:text-aqua md:text-base">{m.name.split(" ")[0]}</span>
+                <span className="small hidden text-muted md:block">{m.role}</span>
+              </Link>
+            </li>
+          ))}
+          <li data-rise style={{ ["--i" as string]: team.length + 2 }}>
+            <a href="#bewerbung" className="group block">
+              <span className="you-slot grid aspect-[4/5] place-items-center rounded-[var(--radius)] border border-dashed border-ink/35">
+                <span className="font-[family-name:var(--font-display)] text-[clamp(1.5rem,5vw,4.5rem)] font-bold tracking-[-0.04em] text-aqua">Du?</span>
+              </span>
+              <span className="mt-2.5 block truncate text-[0.875rem] font-medium transition-colors group-hover:text-aqua md:text-base">Dein Platz</span>
+              <span className="small hidden text-muted md:block">Noch frei</span>
+            </a>
+          </li>
+        </ul>
+      </header>
+
+      <ApplyFlow defaultRole={role} />
     </div>
   );
 }

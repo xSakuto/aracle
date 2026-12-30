@@ -1,3 +1,4 @@
+import { COMPANY } from "@/data/company";
 // Alarm bei Ausfällen. Jeder Kanal ist optional und wird über Umgebungsvariablen
 // in Vercel eingeschaltet:
 //
@@ -37,7 +38,7 @@ export function message(e: StatusEvent, name: string) {
         `${name} antwortet seit ${e.started_at ? time.format(new Date(e.started_at)) : "eben"} nicht mehr.`,
         e.detail ? `Grund: ${e.detail}` : "",
         "Echter Ausfall? Im Dashboard bestätigen, erst dann steht er auf der Statusseite:",
-        "https://aracle.ch/dashboard/status",
+        `${COMPANY.url}/dashboard/status`,
       ].filter(Boolean).join("\n"),
       priority: "urgent",
     };
@@ -47,7 +48,7 @@ export function message(e: StatusEvent, name: string) {
     text: [
       `${name} ist wieder erreichbar.`,
       e.started_at && e.resolved_at ? `Ausfall: ${duration(e.started_at, e.resolved_at)}` : "",
-      "Status: https://aracle.ch/status",
+      `Status: ${COMPANY.url}/status`,
     ].filter(Boolean).join("\n"),
     priority: "default",
   };
@@ -89,7 +90,7 @@ async function ntfy(title: string, text: string, priority: string): Promise<Sent
       Title: `=?UTF-8?B?${Buffer.from(title).toString("base64")}?=`,
       Priority: priority === "urgent" ? "urgent" : "default",
       Tags: priority === "urgent" ? "rotating_light" : "white_check_mark",
-      Click: "https://aracle.ch/status",
+      Click: `${COMPANY.url}/status`,
     },
   }).catch(() => null);
   return { channel: "Push", ok: Boolean(res?.ok), error: res && !res.ok ? `ntfy ${res.status}` : res ? undefined : "nicht erreichbar" };

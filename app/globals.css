@@ -6,23 +6,30 @@
 @font-face { font-family: "Helvetica Neue Aracle"; src: url("/fonts/helvetica-neue-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Helvetica Neue Aracle"; src: url("/fonts/helvetica-neue-500.woff2") format("woff2"); font-weight: 500 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Helvetica Neue Aracle"; src: url("/fonts/helvetica-neue-700.woff2") format("woff2"); font-weight: 700 900; font-style: normal; font-display: swap; }
+/* Satoshi (Indian Type Foundry, ITF Free Font License): unveränderte Originaldateien, selbst gehostet */
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-900.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
 /* Highside: Angel Wish für den Schriftzug */
 @font-face { font-family: "Angel Wish"; src: url("/fonts/angel-wish.woff2") format("woff2"); font-display: swap; }
 
-/* Aracle aus dem Glarnerland: Nachtschiefer als Grund, Gletscherblau vom
-   Klöntalersee als Akzent, Alpenglühen sparsam, Schweizer Rot nur fürs Kreuz. */
+/* Aracle aus dem Glarnerland: neutrales Schwarz wie der Fels bei Nacht, dazu Firn, das
+   warme Weiss vom alten Schnee. Farbe bringen nur die Projekte mit, Rot gehört dem Kreuz.
+   --color-aqua heisst aus Gewohnheit noch so: Es ist die Hauptfarbe für Knöpfe und aktive
+   Stellen, und Projektseiten überschreiben sie (.theme-*). */
 @theme {
-  --color-bg: #0b1115;
-  --color-surface: #121a1f;
-  --color-raised: #1b252b;
-  --color-field: #0f171b;
-  --color-ink: #eef3f3;
-  --color-muted: #9aa8ad;
-  --color-line: #26323a;
-  --color-aqua: #8fd6d3;      /* Gletscherblau, ersetzt das Neon */
-  --color-glow: #f2a98f;      /* Alpenglühen */
+  --color-bg: #0d0d0e;
+  --color-surface: #161617;
+  --color-raised: #212122;
+  --color-field: #121213;
+  --color-ink: #f3f1ec;        /* Firn */
+  --color-muted: #a3a19c;
+  --color-line: #2e2e2f;
+  --color-aqua: #f3f1ec;       /* Hauptfarbe, bei Aracle selbst Firn */
+  --color-glow: #c4c0b7;       /* Nebel: Status ausserhalb vom Normalbetrieb */
   --color-swiss: #da291c;      /* Schweizer Rot, nur fürs Kreuz */
-  --color-accent-ink: #0b1418;
+  --color-accent-ink: #0d0d0e;
   --color-danger: #ff8a7a;
 
   /* Satoshi für Titel und grosse Zahlen, Helvetica für Text und Bedienung */
@@ -93,7 +100,7 @@ img { background: var(--color-surface); }
   .nums { font-variant-numeric: tabular-nums; }
   .tile { border-radius: var(--radius); background: var(--color-surface); overflow: hidden; }
 
-  /* Pill-Buttons: Aqua für die Hauptaktion, grau für alles andere. */
+  /* Knöpfe: hell für die Hauptaktion, grau für alles andere. */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
     min-height: 2.75rem; padding: 0 1.3rem; border-radius: var(--radius);
@@ -101,7 +108,7 @@ img { background: var(--color-surface); }
     font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap;
     transition: transform 140ms var(--ease-out), background-color 180ms ease;
   }
-  .btn:hover { background: var(--color-ink); }
+  .btn:hover { background: color-mix(in oklab, var(--color-aqua) 80%, var(--color-bg)); }
   .btn:active { transform: scale(0.97); }
   .btn[disabled] { opacity: 0.5; pointer-events: none; }
 
@@ -122,10 +129,10 @@ img { background: var(--color-surface); }
   }
   .link:hover { text-decoration-color: currentColor; }
   .link:active { opacity: 0.7; }
-  /* Textlink in Aqua, wie "Mehr erfahren" */
+  /* Textlink, wie «Mehr erfahren». Ohne eigene Farbe, darum immer unterstrichen. */
   .link-under {
     color: var(--color-aqua);
-    text-decoration: underline; text-decoration-color: transparent;
+    text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
     text-underline-offset: 0.22em; text-decoration-thickness: 0.07em;
     transition: text-decoration-color 180ms ease;
   }
@@ -137,7 +144,7 @@ img { background: var(--color-surface); }
     background: var(--color-raised); color: var(--color-ink);
     border: 0; border-radius: 12px; font-size: 1.0625rem;
   }
-  .field::placeholder { color: #66757b; }
+  .field::placeholder { color: color-mix(in srgb, var(--color-muted) 62%, var(--color-bg)); }
 }
 
 /* Einfache Einblendungen (GSAP übernimmt die grossen Bewegungen).
@@ -164,11 +171,11 @@ img { background: var(--color-surface); }
   .dash-input {
     width: 100%; height: 2.5rem; padding: 0 0.75rem;
     background: #0a0a0b; color: var(--color-ink);
-    border: 1px solid #2c2c30; border-radius: 8px;
+    border: 1px solid #2e2e2f; border-radius: 8px;
     font-size: 0.875rem; letter-spacing: 0;
     transition: border-color 150ms ease;
   }
-  .dash-input:hover { border-color: #3a3f47; }
+  .dash-input:hover { border-color: #424244; }
   .dash-input:focus-visible { outline: none; border-color: var(--color-aqua); box-shadow: 0 0 0 1px var(--color-aqua); }
   textarea.dash-input { height: auto; min-height: 6.5rem; padding: 0.6rem 0.75rem; line-height: 1.5; resize: vertical; }
   select.dash-input { appearance: none; padding-right: 2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23a7adae' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.6rem center; background-size: 12px; }
@@ -187,15 +194,15 @@ img { background: var(--color-surface); }
   .dash-btn-quiet {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
     height: 2.25rem; padding: 0 0.9rem; border-radius: 6px;
-    background: #24272c; color: var(--color-ink);
+    background: #272728; color: var(--color-ink);
     font-size: 0.875rem; font-weight: 500; letter-spacing: 0; white-space: nowrap;
     transition: background-color 150ms ease, transform 120ms var(--ease-out);
   }
-  .dash-btn-quiet:hover { background: #2e3238; }
+  .dash-btn-quiet:hover { background: #323234; }
   .dash-btn-quiet:active { transform: scale(0.97); }
   .dash-panel { background: var(--color-surface); border-radius: 14px; padding: 1.25rem; }
   a.dash-panel, .dash-tile { transition: background-color 150ms ease, transform 120ms var(--ease-out); }
-  .dash-tile:hover { background: #161f25; }
+  .dash-tile:hover { background: #1c1c1d; }
   .dash-tile:active { transform: scale(0.985); }
   .dash-skeleton { background: var(--color-surface); border-radius: 14px; animation: dash-pulse 1.4s ease-in-out infinite; }
   .dash-pill {
@@ -214,16 +221,13 @@ img { background: var(--color-surface); }
 .portrait-empty::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image:
-    linear-gradient(to right, rgb(238 243 243 / 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(238 243 243 / 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgb(243 241 236 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(243 241 236 / 0.035) 1px, transparent 1px);
   background-size: 25% 20%;
-  box-shadow: inset 0 0 0 1px rgb(238 243 243 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(243 241 236 / 0.06);
 }
 
 /* ---------- Bewegung & Effekte ---------- */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
 
 /* Partikel-Bühne hinter allem */
 .fx-stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
@@ -248,10 +252,10 @@ html.lenis, html.lenis body { height: auto; }
 /* ---------- Panorama (berechnete Glarner Silhouetten) ---------- */
 .pano-path { vector-effect: non-scaling-stroke; }
 .pano-guide { stroke-opacity: 0.18; }
-.pano-glow { filter: drop-shadow(0 0 6px rgb(143 214 211 / 0.55)) drop-shadow(0 0 18px rgb(143 214 211 / 0.25)); }
+.pano-glow { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-aqua) 55%, transparent)) drop-shadow(0 0 18px color-mix(in srgb, var(--color-aqua) 25%, transparent)); }
 .pano-fade { mask-image: linear-gradient(to bottom, #000 58%, transparent 100%); }
-.pano-dashed { background: repeating-linear-gradient(to bottom, rgb(238 243 243 / 0.45) 0 3px, transparent 3px 6px); }
-.pano-cursor { background: linear-gradient(to bottom, rgb(143 214 211 / 0.6), rgb(143 214 211 / 0)); transition: opacity 300ms var(--ease-out); }
+.pano-dashed { background: repeating-linear-gradient(to bottom, rgb(243 241 236 / 0.45) 0 3px, transparent 3px 6px); }
+.pano-cursor { background: linear-gradient(to bottom, color-mix(in srgb, var(--color-aqua) 60%, transparent), transparent); transition: opacity 300ms var(--ease-out); }
 /* Aufdecken wie ein Plotter: ein Vorhang in Hintergrundfarbe gleitet per transform zur Seite.
    Nur transform und opacity, damit der Browser nichts neu zeichnen muss. */
 .pano-curtain, .pano-curtain-wrap { display: none; }
@@ -334,8 +338,8 @@ html.lenis, html.lenis body { height: auto; }
     font-size: max(1rem, 1.0625rem);
     transition: border-color 200ms ease;
   }
-  .form-input::placeholder { color: #66757b; }
-  .form-input:hover { border-bottom-color: #3a4852; }
+  .form-input::placeholder { color: color-mix(in srgb, var(--color-muted) 62%, var(--color-bg)); }
+  .form-input:hover { border-bottom-color: #484846; }
   .form-input:focus-visible { outline: none; border-bottom-color: var(--color-aqua); box-shadow: 0 1px 0 0 var(--color-aqua); }
   .form-input[aria-invalid="true"] { border-bottom-color: var(--color-danger); }
   textarea.form-input { padding: 0.75rem; border: 1px solid var(--color-line); border-radius: var(--radius); }
@@ -347,7 +351,7 @@ html.lenis, html.lenis body { height: auto; }
     border: 1px solid var(--color-line); border-radius: 999px; font-size: 0.9375rem;
     transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms var(--ease-out);
   }
-  .choice:hover .choice-pill { border-color: #3a4852; }
+  .choice:hover .choice-pill { border-color: #484846; }
   .choice:active .choice-pill { transform: scale(0.97); }
   .peer:checked + .choice-pill { background: var(--color-aqua); border-color: var(--color-aqua); color: var(--color-accent-ink); }
   .peer:focus-visible + .choice-pill { outline: 2px solid var(--color-aqua); outline-offset: 2px; }
@@ -371,25 +375,25 @@ html.lenis, html.lenis body { height: auto; }
    Oben über dem Bild durchsichtig, beim Scrollen Glas. Getragen von einer
    Haarlinie mit Ticks im Takt des Hintergrundrasters (4 Spalten mobil, 12 Desktop). */
 .nav-bar {
-  border-bottom: 1px solid rgb(238 243 243 / 0.12);
-  background: linear-gradient(to bottom, rgb(11 17 21 / 0.55), rgb(11 17 21 / 0));
+  border-bottom: 1px solid rgb(243 241 236 / 0.12);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 55%, transparent), transparent);
   transition: background-color 400ms var(--ease-out), border-color 400ms ease;
 }
 .nav-bar[data-scrolled], .nav-bar.is-open {
-  background: rgb(11 17 21 / 0.8);
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
   border-bottom-color: var(--color-line);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
   backdrop-filter: blur(16px) saturate(1.3);
 }
 .nav-bar.is-open { background: var(--color-bg); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nav-bar[data-scrolled] { background: rgb(11 17 21 / 0.94); }
+  .nav-bar[data-scrolled] { background: color-mix(in srgb, var(--color-bg) 94%, transparent); }
 }
 .nav-ticks {
   position: absolute; left: var(--margin); right: var(--margin); bottom: -1px; height: 5px;
   pointer-events: none;
-  border-right: 1px solid rgb(238 243 243 / 0.28);
-  background-image: linear-gradient(to right, rgb(238 243 243 / 0.28) 1px, transparent 1px);
+  border-right: 1px solid rgb(243 241 236 / 0.28);
+  background-image: linear-gradient(to right, rgb(243 241 236 / 0.28) 1px, transparent 1px);
   background-size: calc(100% / 4) 100%;
 }
 @media (min-width: 768px) {
@@ -420,7 +424,7 @@ html.lenis, html.lenis body { height: auto; }
 /* Brand-Seite: Easing-Demo und Schutzzone */
 .ease-dot { transition-property: transform; }
 @media (prefers-reduced-motion: reduce) { .ease-dot { transition: none !important; } }
-.clearzone { outline: 1px dashed rgb(143 214 211 / 0.55); outline-offset: 0; }
+.clearzone { outline: 1px dashed color-mix(in srgb, var(--color-aqua) 55%, transparent); outline-offset: 0; }
 
 /* Zitat im Personenregister: blendet beim Wechsel der Person kurz ein */
 @media (prefers-reduced-motion: no-preference) {
@@ -448,8 +452,8 @@ html.lenis, html.lenis body { height: auto; }
 /* ---------- Highside ---------- */
 .hs { color: #f4f6f6; }
 .hs-black { font-family: "Angel Wish", "Old English Text MT", serif; font-weight: 400; letter-spacing: 0; }
-.hs-sans { font-family: "Poppins", var(--font-sans); }
-.hs-sys { font-family: "Poppins", var(--font-sans); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.hs-sans { font-family: var(--font-poppins), var(--font-sans); }
+.hs-sys { font-family: var(--font-poppins), var(--font-sans); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
 .hs-scan { background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px); mix-blend-mode: overlay; }
 .hs .mockup { background: #0d1112; color: #00ffff; }
 .hs .mockup span { color: rgb(0 255 255 / 0.75); border-color: rgb(0 255 255 / 0.3); }
@@ -459,8 +463,8 @@ html.lenis, html.lenis body { height: auto; }
 .hud-strong { font-size: 18px; font-weight: 600; }
 
 /* ---------- AracleSMP: Minecraft-Stil ---------- */
-.mc-title { font-family: "Silkscreen", var(--font-sans); font-weight: 700; letter-spacing: 0; }
-.mc-label { display: block; margin-bottom: 0.5rem; font-family: "Silkscreen", var(--font-sans); font-size: 0.8125rem; letter-spacing: 0.02em; }
+.mc-title { font-family: var(--font-silkscreen), var(--font-sans); font-weight: 700; letter-spacing: 0; }
+.mc-label { display: block; margin-bottom: 0.5rem; font-family: var(--font-silkscreen), var(--font-sans); font-size: 0.8125rem; letter-spacing: 0.02em; }
 .mc-panel {
   background: #161d21; border: 2px solid #050708;
   box-shadow: inset 2px 2px 0 rgb(255 255 255 / 0.08), inset -2px -2px 0 rgb(0 0 0 / 0.5);
@@ -481,7 +485,7 @@ html.lenis, html.lenis body { height: auto; }
 .mc-input[aria-invalid="true"] { border-color: var(--color-danger); }
 .mc-btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.4rem;
-  font-family: "Silkscreen", var(--font-sans); font-size: 0.9375rem; color: #fff; white-space: nowrap;
+  font-family: var(--font-silkscreen), var(--font-sans); font-size: 0.9375rem; color: #fff; white-space: nowrap;
   background: #4a4f53; border: 2px solid #050708; border-radius: 0;
   box-shadow: inset 2px 2px 0 rgb(255 255 255 / 0.28), inset -2px -3px 0 rgb(0 0 0 / 0.45);
   text-shadow: 2px 2px 0 rgb(0 0 0 / 0.45);
@@ -563,4 +567,24 @@ html.lenis, html.lenis body { height: auto; }
   .sheikah-trace { animation: none; stroke-dashoffset: 0; }
   .sheikah-node { animation: none; opacity: 1; }
   .sheikah-glow { animation: none; }
+}
+
+/* Gruss aus Glarus: klein in der Ecke, dort wo sonst der Cookie-Hinweis steht */
+.gruezi {
+  background: rgb(30 30 31 / 0.94); border: 1px solid rgb(243 241 236 / 0.12);
+  box-shadow: 0 18px 50px -18px rgb(4 4 5 / 0.9), 0 2px 8px rgb(4 4 5 / 0.35);
+  animation: gruezi-in 700ms var(--ease-out) both;
+}
+.gruezi[data-state="out"] { opacity: 0; transform: translateY(0.75rem); transition: opacity 260ms ease, transform 320ms var(--ease-out); animation: none; }
+.gruezi-x { position: absolute; right: 0.25rem; top: 0.25rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 4px; color: rgb(243 241 236 / 0.65); transition: color 180ms ease, transform 140ms var(--ease-out); }
+.gruezi-x:hover { color: var(--color-ink); }
+.gruezi-x:active { transform: scale(0.92); }
+@keyframes gruezi-in { from { opacity: 0; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gruezi { animation: none; } }
+@media print { .gruezi { display: none; } }
+
+/* Text, der beim Überfahren die Hauptfarbe annimmt, ist bei Aracle schon hell. Darum
+   zeigt zusätzlich eine Linie, dass man ihn anklicken kann. */
+@media (hover: hover) {
+  .hover\:text-aqua:hover, .group:hover .group-hover\:text-aqua { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.2em; }
 }

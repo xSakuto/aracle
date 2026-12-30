@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { newsHref } from "@/data/news-article";
+import { getPublishedNews } from "@/lib/news";
 import { getProjects } from "@/lib/projects";
 import { getTeam } from "@/lib/team";
 import { SITE_URL } from "@/lib/site";
@@ -7,7 +9,7 @@ import { SITE_URL } from "@/lib/site";
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, team] = await Promise.all([getProjects(), getTeam()]);
+  const [projects, team, news] = await Promise.all([getProjects(), getTeam(), getPublishedNews()]);
   const now = new Date();
   const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly" = "monthly") => ({
     url: `${SITE_URL}${path}`,
@@ -37,6 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/agb", 0.2, "yearly"),
     page("/beer", 0.8),
     ...projects.filter((p) => !p.landing).map((p) => page(`/projekte/${p.slug}`, 0.6)),
+    ...news.map((n) => ({ ...page(newsHref(n), 0.5, "yearly"), lastModified: new Date(n.publishedAt) })),
     ...team.map((m) => page(`/team/${m.slug}`, 0.5)),
   ];
 }

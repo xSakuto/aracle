@@ -1,0 +1,36 @@
+/* ---------- /projekte: Showroom ----------
+   Ein Mosaik auf zwölf Spalten. Bewegt werden nur transform und opacity. */
+.show-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
+.show-cell { grid-column: span var(--m, 1); }
+.show-tile { position: relative; display: block; height: 100%; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius); background: var(--color-surface); isolation: isolate; }
+.show-cell[data-wide] .show-tile { aspect-ratio: 5 / 4; }
+.show-cell[data-lead] .show-tile { aspect-ratio: 1 / 1; }
+@media (min-width: 1024px) {
+  .show-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(0.75rem, 1.1vw, 1.25rem); }
+  .show-cell { grid-column: span var(--s, 4); grid-row: span var(--r, 1); }
+  .show-cell .show-tile.show-tile { aspect-ratio: auto; min-height: var(--h, 24vw); }
+}
+.show-img { transition: transform 1400ms var(--ease-out); }
+.show-more { opacity: 0; transform: translateX(-0.5rem); transition: opacity 250ms ease, transform 500ms var(--ease-out); }
+.show-line { position: absolute; inset: auto 0 0; height: 3px; background: var(--tone); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease-out); }
+.show-tile:hover .show-img, .show-tile:focus-visible .show-img { transform: scale(1.035); }
+.show-tile:hover .show-line, .show-tile:focus-visible .show-line { transform: none; }
+.show-tile:hover .show-more, .show-tile:focus-visible .show-more { opacity: 1; transform: none; }
+.show-tile:active .show-img { transform: scale(1.015); }
+.show-tile:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+
+/* Filterzeile: reiner Text, ein Strich zeigt die Auswahl */
+.show-filter { position: relative; min-height: 2.75rem; white-space: nowrap; color: var(--color-muted); transition: color 200ms ease; }
+.show-filter::after { content: ""; position: absolute; inset: auto 0 0.35rem; height: 2px; background: var(--color-aqua); transform: scaleX(0); transform-origin: left; transition: transform 420ms var(--ease-out); }
+.show-filter:hover, .show-filter[aria-pressed="true"] { color: var(--color-ink); }
+.show-filter[aria-pressed="true"]::after { transform: none; }
+.show-filter:active { opacity: 0.7; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .show-swap > * { animation: show-in 600ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
+}
+@keyframes show-in { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .show-img, .show-line, .show-more, .show-filter::after { transition-duration: 1ms; }
+  .show-tile:hover .show-img { transform: none; }
+}

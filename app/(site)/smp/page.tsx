@@ -1,8 +1,12 @@
+import { COMPANY } from "@/data/company";
 import CopyValue from "@/components/brand/CopyValue";
 import PixelGround from "@/components/smp/PixelGround";
 import ServerLive from "@/components/smp/ServerLive";
 import { FEATURES, MINIGAMES, RANKS, SMP_ADDRESS, SMP_DISCORD_INVITE, SMP_VERSION_FALLBACK, WORLDS } from "@/data/smp";
 import { fetchGameServers, minecraftVersion } from "@/lib/gameservers";
+import World, { Scene } from "@/components/worlds/World";
+import { Blocks } from "@/components/worlds/effects";
+import { silkscreen } from "@/lib/fonts";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
@@ -91,13 +95,18 @@ export default async function SmpPage() {
   };
 
   return (
-    <div className="theme-smp">
+    <div className={`theme-smp ${silkscreen.variable}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" precedence="default" />
 
-      <header className="relative overflow-hidden bg-[linear-gradient(to_bottom,#0b1115,#10202a_70%,#16303a)]">
-        <div aria-hidden className="mc-stars pointer-events-none absolute inset-0" />
-        <div className="wrap relative pb-14 pt-32 md:pb-20 md:pt-40">
+      <World name="smp">
+        <Scene>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/smp/smp-world.webp" alt="" width={1920} height={1080} fetchPriority="high" className="h-full w-full object-cover" />
+          <Blocks />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,color-mix(in_srgb,var(--color-bg)_88%,transparent),color-mix(in_srgb,var(--color-bg)_60%,transparent)_45%,transparent_78%)]" />
+          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-bg/75 to-transparent" />
+        </Scene>
+        <div className="wrap mt-auto pb-10 pt-28 md:pb-14">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/smp/server-icon.png" alt="" aria-hidden width={64} height={64} className="mb-6 h-16 w-16 bg-transparent [image-rendering:pixelated]" data-rise />
           <p className="mc-label text-aqua" data-rise>Minecraft-Netzwerk · Java {version}</p>
@@ -127,8 +136,8 @@ export default async function SmpPage() {
           </div>
           <p className="mt-5" data-rise style={{ ["--i" as string]: 3 }}><ServerLive id="netzwerk" initial={servers} /></p>
         </div>
-        <PixelGround className="relative block h-[clamp(48px,7vw,96px)] w-full" />
-      </header>
+        <PixelGround className="relative block h-[clamp(48px,7vw,96px)] w-full shrink-0" />
+      </World>
 
       <section aria-labelledby="welten-title" className="bg-[#2a1d12]/30">
         <div className="wrap py-[var(--section)]">
@@ -193,7 +202,7 @@ export default async function SmpPage() {
             <p className="mt-4 text-ink/80">
               Ob Survival, Minigame oder Discord: Alles zahlt in dasselbe Aracle-Level ein. Daraus ergibt sich dein Rang, im Spiel und im Discord.
             </p>
-            <a href="https://community.aracle.ch" target="_blank" rel="noopener noreferrer" className="link-under mt-5 inline-flex min-h-10 items-center font-medium">
+            <a href={COMPANY.community} target="_blank" rel="noopener noreferrer" className="link-under mt-5 inline-flex min-h-10 items-center font-medium">
               Profile und Ranglisten&nbsp;<span aria-hidden>↗</span>
             </a>
           </div>
