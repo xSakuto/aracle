@@ -157,7 +157,9 @@ export default function Navbar() {
         <nav aria-label="Mobile Navigation" className="wrap relative mt-6">
           <ul className="border-b border-line">
             {menu.map((l, i) => {
-              const on = l.href === "/" ? pathname === "/" : isActive(l.href);
+              // Vercel rendert die Startseite nicht unter «/» vor. Darum «Start» erst im offenen Menü markieren,
+              // sonst passt der Text vom Server nicht zum Browser.
+              const on = l.href === "/" ? open && pathname === "/" : isActive(l.href);
               return (
                 <li key={l.href}>
                   <Link
