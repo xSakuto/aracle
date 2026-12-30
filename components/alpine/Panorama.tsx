@@ -45,6 +45,7 @@ export default function Panorama({
   layers = "all",
   glow = false,
   closure = false,
+  closureFill = "var(--color-bg)",
   horizonLine = true,
   reveal = "wipe",
 }: {
@@ -67,6 +68,8 @@ export default function Panorama({
   glow?: boolean;
   /** Fläche unter der Horizontlinie füllen: die Kette schliesst den Bereich darüber ab */
   closure?: boolean;
+  /** Farbe oder Verlauf (url(#id)) dieser Fläche */
+  closureFill?: string;
   /** gestrichelter mathematischer Horizont */
   horizonLine?: boolean;
   /** curtain: Vorhang in Grundfarbe; wipe: Linie zeichnet sich über einer leisen Vorzeichnung */
@@ -203,7 +206,7 @@ export default function Panorama({
     .map((l, i) => ({ l, i, p: data.peaks.find((p) => p.name === l.peak) }))
     .filter((e) => e.p && e.p.x >= vb.x0 + 8 && e.p.x <= vb.x1 - 8);
 
-  const stroke = tone === "dark" ? "#0b1418" : "var(--color-ink)";
+  const stroke = tone === "dark" ? "#0d0d0e" : "var(--color-ink)";
   let n = 0;
   const pathEl = (p: (typeof data.paths)[number], base: number, o: number, w: number) => (
     <path
@@ -223,7 +226,7 @@ export default function Panorama({
       {closure && (
         <svg viewBox={`${vb.x0} 0 ${vw} ${H}`} preserveAspectRatio="xMidYMid meet" aria-hidden className="absolute inset-0 h-full w-full">
           {byDepth.sky.map((p, i) => (
-            <path key={i} d={`${p.d}L${data.w} ${H}L0 ${H}Z`} fill="var(--color-bg)" />
+            <path key={i} d={`${p.d}L${data.w} ${H}L0 ${H}Z`} fill={closureFill} />
           ))}
         </svg>
       )}
@@ -271,7 +274,7 @@ export default function Panorama({
         const row = ROW_Y[l.row ?? 0];
         const side = l.side ?? "center";
         return (
-          <div key={l.peak} aria-hidden className="pano-label pointer-events-none absolute inset-0 [text-shadow:0_1px_10px_rgb(11_17_21/0.95)]" style={{ ["--d" as string]: reveal === "wipe" ? `${Math.round(250 + pctX(pk.x) * 16)}ms` : `${1500 + i * 140}ms` }}>
+          <div key={l.peak} aria-hidden className="pano-label pointer-events-none absolute inset-0 [text-shadow:0_1px_10px_color-mix(in_srgb,var(--color-bg)_95%,transparent)]" style={{ ["--d" as string]: reveal === "wipe" ? `${Math.round(250 + pctX(pk.x) * 16)}ms` : `${1500 + i * 140}ms` }}>
             <span
               className={`absolute w-px ${pk.visible ? "bg-ink/35" : "pano-dashed"}`}
               style={{ left: `${pctX(pk.x)}%`, top: `${pctY(row)}%`, height: `${pctY(pk.y - row)}%` }}

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { projects } from "@/data/projects";
 import { getProjectRows } from "@/lib/projects";
+import { cleanPage, DEFAULT_ACCENT, isEmptyPage } from "@/data/profile-page";
 import { cleanSocials } from "@/data/socials";
 import { missingColumn, PERMISSIONS, requireAdmin, requireMember, type Permission } from "@/lib/session";
 import { siteUrl } from "@/lib/site-url";
@@ -43,7 +44,7 @@ function ownFields(form: FormData) {
   return {
     name,
     bio: text(form, "bio", 400),
-    accent: HEX.test(accent) ? accent : "#00ffff",
+    accent: HEX.test(accent) ? accent : DEFAULT_ACCENT,
     photo_url: photo && (photo.startsWith("https://") || photo.startsWith("/")) ? photo : null,
     socials: cleanSocials(parseJson(form, "socials")),
     ...extraFields(form),
@@ -52,35 +53,45 @@ function ownFields(form: FormData) {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Zitat und öffentliche Kontaktadresse. Neue Spalten, siehe supabase/2026-10-profile-quote.sql.
+// Felder, die erst mit späteren Datenbank-Updates dazukamen.
 function extraFields(form: FormData) {
   const mail = text(form, "contact_email", 200).toLowerCase();
+  const page = cleanPage(parseJson(form, "page"));
   return {
+    // Ohne eigenes Zutun bleibt das Feld leer
+    ...(form.has("page") ? { page: isEmptyPage(page) ? null : page } : {}),
     quote: text(form, "quote", 200),
     contact_email: EMAIL.test(mail) ? mail : null,
     location: text(form, "location", 80),
   };
 }
 
-const PENDING_DB = "Gespeichert. Einige Felder (Ort, Mitglied seit, Zitat) erscheinen erst nach dem Datenbank-Update (supabase/2026-10-projects.sql).";
+// Neuste zuerst: fehlt eine Spalte in der Datenbank, wird der Rest trotzdem gespeichert.
+const LATER_COLUMNS = [
+  { file: "supabase/2026-12-profil-seite.sql", keys: ["page"], what: "Gestaltung, Titel, Status, Konten und Abzeichen" },
+  { file: "supabase/2026-10-projects.sql", keys: ["location", "member_since"], what: "Ort und «Dabei seit»" },
+  { file: "supabase/2026-10-profile-quote.sql", keys: ["quote", "contact_email"], what: "Zitat und Kontakt-Mail" },
+];
 
-// Speichert, und ohne die neuen Spalten in der Datenbank den Rest trotzdem.
 async function updateProfile(
   supabase: Awaited<ReturnType<typeof requireMember>>["supabase"],
   id: string,
   fields: Record<string, unknown>,
 ) {
-  const res = await supabase.from("profiles").update(fields).eq("id", id);
-  if (res.error && missingColumn(res.error)) {
-    // Zuerst nur die neusten Felder weglassen, dann auch Zitat und Kontakt-Mail.
-    const { location: _l, member_since: _m, ...v1 } = fields; // eslint-disable-line @typescript-eslint/no-unused-vars
-    const retry = await supabase.from("profiles").update(v1).eq("id", id);
-    if (!(retry.error && missingColumn(retry.error))) return { error: retry.error, pending: !retry.error };
-    const { quote: _q, contact_email: _c, ...rest } = v1; // eslint-disable-line @typescript-eslint/no-unused-vars
-    const last = await supabase.from("profiles").update(rest).eq("id", id);
-    return { error: last.error, pending: !last.error };
+  let rest = fields;
+  let res = await supabase.from("profiles").update(rest).eq("id", id);
+  const lost: string[] = [];
+  for (const { file, keys, what } of LATER_COLUMNS) {
+    if (!(res.error && missingColumn(res.error))) break;
+    // Leere Felder fehlen niemandem, dafür braucht es keinen Hinweis
+    if (keys.some((k) => rest[k])) lost.push(`${what} (${file})`);
+    rest = Object.fromEntries(Object.entries(rest).filter(([k]) => !keys.includes(k)));
+    res = await supabase.from("profiles").update(rest).eq("id", id);
   }
-  return { error: res.error, pending: false };
+  return {
+    error: res.error,
+    pending: !res.error && lost.length ? `Der Rest ist gespeichert, es fehlt noch das Datenbank-Update für: ${lost.join(", ")}.` : "",
+  };
 }
 
 function refreshPublic() {
@@ -97,7 +108,7 @@ export async function saveOwnProfile(_prev: SaveState, form: FormData): Promise<
   if (error) return { error: `Speichern fehlgeschlagen: ${error.message}` };
   refreshPublic();
   revalidatePath("/dashboard", "layout");
-  return pending ? { error: PENDING_DB } : { ok: true, at: Date.now() };
+  return pending ? { error: pending } : { ok: true, at: Date.now() };
 }
 
 export async function saveMember(_prev: SaveState, form: FormData): Promise<SaveState> {
@@ -147,7 +158,7 @@ export async function saveMember(_prev: SaveState, form: FormData): Promise<Save
 
   refreshPublic();
   revalidatePath("/dashboard", "layout");
-  return pending ? { error: PENDING_DB } : { ok: true, at: Date.now() };
+  return pending ? { error: pending } : { ok: true, at: Date.now() };
 }
 
 export async function createMember(_prev: SaveState, form: FormData): Promise<SaveState> {

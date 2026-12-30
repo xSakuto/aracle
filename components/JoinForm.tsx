@@ -7,8 +7,12 @@ import { APPLY_ROLES } from "@/data/apply";
 
 const ORDER: JoinField[] = ["role", "name", "email", "about", "links"];
 
+// Eine Gruppe im Formular: links worum es geht, rechts die Felder
+const GROUP = "grid gap-x-10 gap-y-5 border-t border-line pt-6 lg:grid-cols-[14rem_1fr]";
+const TITLE = "font-[family-name:var(--font-display)] text-[1.25rem] font-bold leading-tight tracking-[-0.02em]";
+
 // Bewerbung fürs Team: Bereich wählen, kurz vorstellen, fertig.
-export default function JoinForm({ defaultRole }: { defaultRole?: string }) {
+export default function JoinForm({ defaultRole, onRole }: { defaultRole?: string; onRole?: (role: string) => void }) {
   const [state, action, pending] = useActionState<JoinState, FormData>(applyTeam, { status: "idle" });
   const [started] = useState(() => Date.now());
   const formRef = useRef<HTMLFormElement>(null);
@@ -28,9 +32,9 @@ export default function JoinForm({ defaultRole }: { defaultRole?: string }) {
 
   if (state.status === "sent") {
     return (
-      <div ref={doneRef} tabIndex={-1} role="status" className="tile p-8 outline-none md:p-10">
-        <p className="kicker text-aqua">Bewerbung erhalten</p>
-        <p className="head mt-4">Danke, {state.name}.</p>
+      <div ref={doneRef} tabIndex={-1} role="status" className="outline-none">
+        <p className="font-medium text-aqua">Bewerbung erhalten</p>
+        <p className="head mt-3">Danke, {state.name}.</p>
         <p className="mt-4 max-w-[30rem] text-ink/80">Wir lesen jede Bewerbung selbst und melden uns per E-Mail oder Discord.</p>
         <Link href="/team" className="btn-quiet mt-8">Das Team ansehen</Link>
       </div>
@@ -45,33 +49,40 @@ export default function JoinForm({ defaultRole }: { defaultRole?: string }) {
   });
 
   return (
-    <form ref={formRef} action={action} noValidate className="flex flex-col gap-7">
+    <form ref={formRef} action={action} noValidate className="flex flex-col gap-12">
       <input type="hidden" name="t" value={started} />
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>
 
       {state.status === "unavailable" && (
-        <div ref={alertRef} tabIndex={-1} role="alert" className="rounded-[var(--radius)] border border-glow/40 bg-glow/10 p-5 outline-none">
+        <div ref={alertRef} tabIndex={-1} role="alert" className="rounded-[var(--radius)] border border-danger/40 bg-danger/10 p-5 outline-none">
           <p className="font-medium">Die Bewerbung konnte gerade nicht übermittelt werden.</p>
           <p className="mt-1 text-ink/80">Deine Angaben sind in einer E-Mail vorbereitet, die du mit einem Klick abschicken kannst.</p>
           <a href={state.mailto} className="btn mt-4">E-Mail öffnen</a>
         </div>
       )}
 
-      <fieldset>
-        <legend className="form-label">In welchem Bereich?</legend>
-        <div className="mt-3 flex flex-wrap gap-2" aria-describedby={errors.role ? "j-role-error" : undefined}>
+      <fieldset className={GROUP}>
+        <legend className="sr-only">Bereich</legend>
+        <p aria-hidden className={TITLE}>Bereich</p>
+        <div>
+        <div className="flex flex-wrap gap-2" aria-describedby={errors.role ? "j-role-error" : undefined}>
           {APPLY_ROLES.map((r, i) => (
             <label key={r.key} className="choice">
-              <input type="radio" name="role" value={r.key} defaultChecked={(values.role ?? defaultRole) === r.key} data-field={i === 0 ? "role" : undefined} className="peer sr-only" />
+              <input type="radio" name="role" value={r.key} defaultChecked={(values.role || defaultRole) === r.key} onChange={() => onRole?.(r.key)} data-field={i === 0 ? "role" : undefined} className="peer sr-only" />
               <span className="choice-pill">{r.label}</span>
             </label>
           ))}
         </div>
         {err("role")}
+        </div>
       </fieldset>
 
+      <fieldset className={GROUP}>
+      <legend className="sr-only">Über dich</legend>
+      <p aria-hidden className={TITLE}>Du</p>
+      <div className="flex flex-col gap-7">
       <div className="grid gap-7 sm:grid-cols-2">
         <div>
           <label htmlFor="j-name" className="form-label">Name</label>
@@ -89,9 +100,15 @@ export default function JoinForm({ defaultRole }: { defaultRole?: string }) {
         <label htmlFor="j-discord" className="form-label">Discord <span className="text-muted">(optional)</span></label>
         <input id="j-discord" name="discord" autoComplete="off" spellCheck={false} maxLength={40} defaultValue={values.discord} className="form-input" placeholder="deinname" />
       </div>
+      </div>
+      </fieldset>
 
+      <fieldset className={GROUP}>
+      <legend className="sr-only">Deine Erfahrung</legend>
+      <p aria-hidden className={TITLE}>Was du machst</p>
+      <div className="flex flex-col gap-7">
       <div>
-        <label htmlFor="j-about" className="form-label">Über dich</label>
+        <label htmlFor="j-about" className="form-label">Erzähl von dir</label>
         <textarea id="j-about" name="about" data-field="about" required rows={5} maxLength={2000} defaultValue={values.about} className="form-input min-h-[9rem] resize-y" placeholder="Was kannst du, woran hast du schon gearbeitet, und worauf hättest du bei Aracle Lust?" {...aria("about")} />
         {err("about")}
       </div>
@@ -101,8 +118,10 @@ export default function JoinForm({ defaultRole }: { defaultRole?: string }) {
         <input id="j-links" name="links" data-field="links" autoComplete="url" spellCheck={false} maxLength={400} defaultValue={values.links} className="form-input" placeholder="GitHub, Behance, Website" {...aria("links")} />
         {err("links")}
       </div>
+      </div>
+      </fieldset>
 
-      <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="small max-w-[24rem] text-muted">
           Wir nutzen deine Angaben nur für die Bewerbung. Mehr dazu im{" "}
           <Link href="/datenschutz" className="underline underline-offset-2 hover:text-ink">Datenschutz</Link>.

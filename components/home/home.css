@@ -1,0 +1,125 @@
+/* ---------- Startseite: Einstieg, Bühne, Projektband, Fächer ----------
+   Bewegt werden nur transform und opacity. Alles funktioniert ohne JavaScript lesbar. */
+
+/* Einstieg: Der See klebt fest, die Berge scrollen ganz normal darüber hinweg.
+   Der Hinterzug steht am Bildrand, der Vorderzug steigt etwas schneller. */
+.hero-pin { height: 100svh; min-height: 40rem; }
+.hero-range { --range-h: calc(100vw * 470 / 2400); --offer: 9rem; margin-top: calc((var(--range-h) * 0.9 + var(--offer)) * -1); }
+.hero-range > .pano { pointer-events: none; }
+.hero-offer { --lap: calc(var(--range-h) * 0.1); margin-top: calc(var(--lap) * -1); padding-top: 0; background: linear-gradient(to bottom, transparent calc(var(--lap) - 3px), var(--color-bg) calc(var(--lap) - 2px)); }
+.hero-range .pano-label { transition: opacity 700ms var(--ease-out); }
+.hero-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(3.25rem, 8.7vw, 12rem); line-height: 0.96; letter-spacing: -0.05em; }
+@media (min-width: 768px) { .hero-title { white-space: nowrap; } }
+.hero-offer { height: var(--offer); }
+@media (max-width: 767px) { .hero-range { --range-h: calc(100vw * 470 / 650); --offer: 14rem; } .hero-offer { --lap: calc(var(--range-h) * 0.34); } .hero-range { margin-top: calc((var(--range-h) * 0.66 + var(--offer)) * -1); } }
+/* Kleine Handys: ohne Gipfelnamen, sonst stossen sie an den Titel */
+@media (max-width: 767px) and (max-height: 780px) { .hero-range .pano-label { display: none; } }
+
+/* Der Satz zum Anklicken */
+.need { display: flex; flex-wrap: wrap; column-gap: 0.32em; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.375rem, 0.7rem + 6.2vw, 7.25rem); line-height: 1.08; letter-spacing: -0.04em; }
+.need-link { position: relative; display: inline-block; color: var(--color-ink); transition: color 220ms ease; }
+.need-line { position: absolute; inset: auto 0 0.04em; height: 0.045em; background: var(--color-aqua); transform-origin: left; transform: scaleX(1); opacity: 0.45; transition: transform 600ms var(--ease-out), opacity 220ms ease; }
+.need-link:hover, .need-link:focus-visible { color: var(--color-aqua); }
+.need-link:hover .need-line, .need-link:focus-visible .need-line { opacity: 1; animation: need-line 620ms var(--ease-out); }
+.need-link:active { opacity: 0.7; }
+.need-join { color: rgb(243 241 236 / 0.4); }
+@keyframes need-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Bühne: ein Bild füllt den ganzen Schirm, unten die Auswahl der vier Bereiche */
+.stage { height: 100svh; min-height: 42rem; max-height: 68rem; }
+.stage-fade { height: 46svh; background: linear-gradient(to bottom, var(--color-bg) 6%, color-mix(in srgb, var(--color-bg) 82%, transparent) 30%, color-mix(in srgb, var(--color-bg) 40%, transparent) 62%, transparent); }
+.stage-img { opacity: 0; transform: scale(1.07); transition: opacity 900ms ease, transform 2600ms var(--ease-out); }
+.stage-img[data-on] { opacity: 1; transform: none; }
+.stage-panel { grid-area: 1 / 1; visibility: hidden; transition: visibility 0s linear 260ms; }
+.stage-panel[data-on] { visibility: visible; transition-delay: 0s; }
+.stage-line { opacity: 0; transform: translateY(1.75rem); transition: opacity 240ms ease, transform 0s linear 260ms; }
+.stage-panel[data-on] .stage-line {
+  opacity: 1; transform: none;
+  transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms + 200ms);
+}
+.stage-tab { color: rgb(243 241 236 / 0.62); transition: color 250ms ease; }
+.stage-tab:hover, .stage-tab[aria-selected="true"] { color: var(--color-ink); }
+.stage-tab:active { opacity: 0.7; }
+.stage-bar { position: absolute; inset: 0 0 auto; height: 2px; background: rgb(243 241 236 / 0.24); overflow: hidden; }
+.stage-fill { position: absolute; inset: 0; background: var(--color-aqua); transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--ease-out); }
+.stage-tab[aria-selected="true"] .stage-fill { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-auto] .stage-tab[aria-selected="true"] .stage-fill { animation: stage-fill 8s linear both; }
+  .stage[data-auto]:not([data-live]) .stage-fill, .stage[data-auto]:has(.stage-panel :focus-visible) .stage-fill { animation-play-state: paused !important; }
+}
+@keyframes stage-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Projektband: seitlich wischen, die Seite selbst scrollt normal weiter */
+.rail {
+  display: flex; gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  padding-inline: var(--margin); scroll-padding-inline: var(--margin); scrollbar-width: none;
+}
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; }
+.rail-veil { opacity: 0.55; transition: opacity 600ms ease; }
+.rail-card[data-on] .rail-veil { opacity: 0; }
+.rail-card:hover .rail-zoom { transform: scale(1.025); }
+.rail-zoom { transition: transform 1200ms var(--ease-out); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rail-drift { animation: rail-drift linear both; animation-timeline: view(inline); }
+  }
+}
+@keyframes rail-drift { from { transform: translateX(5%); } to { transform: translateX(-5%); } }
+
+.round-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 999px;
+  color: var(--color-ink); background: rgb(243 241 236 / 0.1);
+  transition: background-color 180ms ease, transform 140ms var(--ease-out), opacity 180ms ease;
+}
+.round-btn:hover { background: rgb(243 241 236 / 0.2); }
+.round-btn:active { transform: scale(0.94); }
+.round-btn[disabled] { opacity: 0.3; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-img, .stage-line, .rail-zoom, .stage-fill { transition-duration: 1ms !important; transition-delay: 0s !important; }
+}
+
+/* Fächer: alle Bilder liegen übereinander, verschoben wird nur mit transform */
+.fan { position: relative; overflow: clip; container-type: size; --strip: 4.5rem; --open: 19rem; height: calc(var(--open) + (var(--n) - 1) * var(--strip)); }
+.fan-panel { position: absolute; inset: 0 0 auto; height: var(--open); overflow: clip; background: var(--color-surface); transform: translateY(calc(var(--i) * var(--strip) + var(--after) * (var(--open) - var(--strip)))); transition: transform 760ms var(--ease-out); box-shadow: 0 -1px 0 rgb(243 241 236 / 0.14); }
+.fan-link { position: absolute; inset: 0; display: block; }
+.fan-link:focus-visible { outline-offset: -5px; }
+.fan-link:active { opacity: 0.85; }
+.fan-img { position: absolute; inset: 0; transform: translateY(calc((var(--open) - var(--strip)) / -2)); transition: transform 760ms var(--ease-out); }
+.fan-panel[data-on] .fan-img { transform: none; }
+.fan-veil { opacity: 0.42; transition: opacity 500ms ease; }
+.fan-panel:hover .fan-veil { opacity: 0.2; }
+.fan-panel[data-on] .fan-veil { opacity: 0; }
+.fan-name { position: absolute; left: var(--margin); top: 0; height: var(--strip); display: flex; align-items: center; font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.03em; white-space: nowrap; transition: opacity 260ms ease; }
+.fan-panel[data-on] .fan-name { opacity: 0; }
+.fan-body { position: absolute; inset: auto var(--margin) 1.5rem; opacity: 0; transform: translateY(1rem); transition: opacity 180ms ease, transform 0s linear 200ms; }
+.fan-panel[data-on] .fan-body { opacity: 1; transform: none; transition: opacity 600ms ease 240ms, transform 800ms var(--ease-out) 200ms; }
+@media (min-width: 900px) {
+  .fan { --strip: 6.4cqw; --slant: 5cqw; height: clamp(28rem, 72svh, 44rem); }
+  .fan-panel { --strip: 6.4cqw; --slant: 5cqw; --open: calc(100cqw - (var(--n) - 1) * var(--strip)); inset: 0 auto 0 0; height: auto; width: calc(var(--open) + var(--slant)); box-shadow: none; clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); transform: translateX(calc(var(--i) * var(--strip) + var(--after) * (var(--open) - var(--strip)))); }
+  .fan-panel:first-child { clip-path: none; }
+  .fan-img { transform: translateX(calc((var(--open) - var(--strip)) / -2)); }
+  .fan-name { left: 0; top: auto; bottom: 1.75rem; height: auto; width: calc(var(--strip) + 0.4rem); justify-content: center; font-size: clamp(1.25rem, 1.9cqw, 2.125rem); writing-mode: vertical-rl; transform: rotate(180deg); align-items: center; }
+  .fan-body { inset: auto auto 2.25rem calc(var(--margin) + 1rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-panel, .fan-img, .fan-body, .fan-name, .need-line { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; }
+}
+
+/* Direkt ans Scrollen gekoppelt, ohne Nachlauf */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-lake { animation: hero-lake linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    .hero-sink { animation: hero-sink linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    .hero-range .pano > .pano-label { animation: label-out linear forwards; animation-timeline: scroll(root); animation-range: 4svh 26svh; }
+    .stage-open { animation: stage-open linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes hero-lake { from { transform: none; } to { transform: scale(1.09); } }
+@keyframes hero-sink { from { transform: none; } to { transform: translateY(9svh); } }
+@keyframes label-out { to { opacity: 0; } }
+@keyframes stage-open { from { transform: scale(1.12); } to { transform: none; } }

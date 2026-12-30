@@ -1,42 +1,43 @@
+import { CITY_LINE, COMPANY, host, mailto } from "@/data/company";
 export const metadata = { title: "Impressum", alternates: { canonical: "/impressum" } };
 
 const rows: [string, React.ReactNode][] = [
   [
     "Betreiber",
     <>
-      J. Nef | Aracle
-      <span className="small mt-0.5 block text-muted">Einzelfirma</span>
+      {COMPANY.legalName}
+      <span className="small mt-0.5 block text-muted">{COMPANY.legalForm}</span>
     </>,
   ],
-  ["Inhaber", "Joel-Sananda Nef"],
+  ["Inhaber", COMPANY.owner],
   [
     "Adresse",
     <>
-      Joel-Sananda Nef
+      {COMPANY.owner}
       <br />
-      Büel-Waid 12
+      {COMPANY.street}
       <br />
-      8750 Glarus
+      {CITY_LINE}
       <br />
-      Schweiz
+      {COMPANY.country}
     </>,
   ],
   [
     "Kontakt",
-    <a href="mailto:info@aracle.ch" className="link-under">
-      info@aracle.ch
+    <a href={mailto()} className="link-under">
+      {COMPANY.email}
     </a>,
   ],
   [
     "Mehrwertsteuer",
     <>
-      Nicht MWST-pflichtig
+      {COMPANY.vat.status}
       <span className="small mt-0.5 block text-muted">
-        gemäss Art. 10 MWSTG
+        {COMPANY.vat.note}
       </span>
     </>,
   ],
-  ["Handelsregister", "Nicht eingetragen"],
+  ["Handelsregister", COMPANY.register],
 ];
 
 // Impressum in der Mitte, der Blick von der Schwammhöhe ins Klöntal als Rahmen an den Rändern.
@@ -58,7 +59,7 @@ export default function ImpressumPage() {
           />
         </picture>
         {/* Mitte ruhig, Ränder offen */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_44%_70%_at_50%_50%,var(--color-bg)_55%,rgb(11_17_21/0.82)_72%,rgb(11_17_21/0.25))]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_44%_70%_at_50%_50%,var(--color-bg)_55%,color-mix(in_srgb,var(--color-bg)_82%,transparent)_72%,color-mix(in_srgb,var(--color-bg)_25%,transparent))]" />
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-bg to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
       </div>
@@ -69,7 +70,7 @@ export default function ImpressumPage() {
             Impressum
           </h1>
           <p className="lead mx-auto mt-5 max-w-[26rem] text-center text-muted" data-rise style={{ ["--i" as string]: 1 }}>
-            Wer hinter aracle.ch steht und wie du uns erreichst.
+            Wer hinter {host(COMPANY.url)} steht und wie du uns erreichst.
           </p>
           <dl className="mt-12 border-b border-line">
             {rows.map(([label, value], i) => (

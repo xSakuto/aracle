@@ -67,7 +67,7 @@ export default function Gallery({ items }: { items: GalleryItem[] }) {
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.03]"
                     />
-                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b1418]/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-bg/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
                   </button>
                   {g.caption && <figcaption className="small mt-2 text-muted">{g.caption}</figcaption>}
                 </figure>
@@ -85,7 +85,7 @@ export default function Gallery({ items }: { items: GalleryItem[] }) {
         ref={dialog}
         aria-label={current?.alt ?? "Bild"}
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-        className="m-auto max-h-[92svh] w-[min(92vw,80rem)] bg-transparent p-0 text-ink backdrop:bg-[#060a0d]/85 backdrop:backdrop-blur-sm"
+        className="m-auto max-h-[92svh] w-[min(92vw,80rem)] bg-transparent p-0 text-ink backdrop:bg-[#070708]/85 backdrop:backdrop-blur-sm"
       >
         {current && (
           <figure className="flex flex-col gap-3">

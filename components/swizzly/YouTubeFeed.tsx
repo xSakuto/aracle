@@ -44,7 +44,7 @@ export default async function YouTubeFeed({ channelId, handle, title = "Neueste 
         {videos.map((v) => (
           <li key={v.id}>
             <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer" className="group block">
-              <div className="overflow-hidden rounded-[var(--radius)] bg-[#0b1115]">
+              <div className="overflow-hidden rounded-[var(--radius)] bg-bg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}

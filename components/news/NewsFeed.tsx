@@ -1,62 +1,60 @@
+import "@/components/news/article.css";
+import type { ReactNode } from "react";
 import Link from "next/link";
-import Markdown, { Inline } from "@/components/news/Markdown";
-import { templateOf, topicOf, type NewsPost } from "@/data/news";
+import { newsDate } from "@/components/news/Article";
+import FeedFilter from "@/components/news/FeedFilter";
+import { Inline } from "@/components/news/Markdown";
+import TopicArt from "@/components/news/TopicArt";
+import { TOPICS, templateOf, topicOf, type NewsPost } from "@/data/news";
+import { excerpt, newsHref } from "@/data/news-article";
 
-const date = new Intl.DateTimeFormat("de-CH", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Zurich" });
+/** Ein Beitrag als Bild mit Text darunter. Steht er zuoberst, macht ihn die Liste gross. */
+export function FeedItem({ post: p, eager = false }: { post: NewsPost; eager?: boolean }) {
+  const topic = topicOf(p.topic);
+  const cover = p.article?.cover || p.imageUrl;
+  return (
+    <Link href={newsHref(p)} className="feed-item" style={{ ["--tone" as string]: topic.accent }}>
+      <div className="feed-media">
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={cover}
+            alt=""
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            style={{ objectPosition: `${p.article?.x ?? 50}% ${p.article?.y ?? 50}%` }}
+          />
+        ) : (
+          <div><TopicArt topic={p.topic} /></div>
+        )}
+      </div>
+      <div className="feed-text mt-5">
+        <p className="small flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
+          <span className="flex items-center gap-2 text-ink">
+            <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: topic.accent }} />
+            {topic.label}
+          </span>
+          {p.template !== "update" && <span>{templateOf(p.template).label}</span>}
+          <time dateTime={p.publishedAt} className="nums">{newsDate(p.publishedAt)}</time>
+        </p>
+        {/* Links im Titel nur als Text: die ganze Karte ist schon ein Link */}
+        <h2><Inline text={p.title.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/https:\/\//g, "")} /></h2>
+        <p className="mt-3 text-ink/80">{excerpt(p)}</p>
+        {p.author && <p className="small mt-4 text-muted">Von {p.author.name}</p>}
+      </div>
+    </Link>
+  );
+}
 
 export default function NewsFeed({ posts }: { posts: NewsPost[] }) {
-  if (posts.length === 0) {
-    return <p className="mt-16 text-muted md:mt-24">Noch keine News. Hier erscheint bald das Erste.</p>;
-  }
-  return (
-    <ol className="mt-16 md:mt-24">
-      {posts.map((p) => {
-        const topic = topicOf(p.topic);
-        return (
-          <li key={p.id} id={p.id} className="grid gap-4 border-t border-line py-10 md:grid-cols-12 md:gap-8">
-            <div className="md:col-span-3">
-              <p className="nums text-[0.8125rem] text-muted">{date.format(new Date(p.publishedAt))}</p>
-              <p className="mt-2 flex items-center gap-2 text-[0.8125rem]">
-                <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: topic.accent }} />
-                {topic.label}
-              </p>
-              {p.template !== "update" && (
-                <p className="mt-1 text-[0.8125rem] text-muted">{templateOf(p.template).label}</p>
-              )}
-              {p.author && (
-                <p className="mt-4 text-[0.8125rem] text-muted">
-                  Von <Link href={`/team/${p.author.slug}`} className="link text-ink/90">{p.author.name}</Link>
-                </p>
-              )}
-            </div>
-
-            <article className="min-w-0 md:col-span-9 md:max-w-[46rem]">
-              <h2 className="font-sans text-2xl font-medium leading-snug tracking-[-0.02em]">
-                <Inline text={p.title} />
-              </h2>
-              {p.body && <Markdown text={p.body} />}
-              {p.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.imageUrl}
-                  alt=""
-                  loading="lazy"
-                  className="mt-6 max-h-[32rem] w-auto max-w-full rounded-[var(--radius)] object-contain"
-                />
-              )}
-              {p.signature && (
-                <p className="mt-6 text-ink/85">
-                  Cheers,
-                  <br />
-                  <strong className="font-semibold">
-                    <Inline text={p.signature} />
-                  </strong>
-                </p>
-              )}
-            </article>
-          </li>
-        );
-      })}
-    </ol>
-  );
+  if (posts.length === 0) return <p className="lead text-ink/80">Hier ist es noch ruhig. Sobald es etwas zu erzählen gibt, steht es hier.</p>;
+  // Angeheftetes zuerst, sonst bleibt die Reihenfolge nach Datum
+  const sorted = [...posts].sort((a, b) => Number(b.article?.an.oben ?? false) - Number(a.article?.an.oben ?? false));
+  const items: { id: string; topic: string; node: ReactNode }[] = sorted.map((p, i) => ({
+    id: p.id,
+    topic: p.topic,
+    node: <FeedItem post={p} eager={i < 3} />,
+  }));
+  const topics = TOPICS.filter((t) => posts.some((p) => topicOf(p.topic).key === t.key)).map((t) => ({ key: t.key, label: t.label }));
+  return <FeedFilter items={items} topics={topics} />;
 }

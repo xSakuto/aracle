@@ -63,7 +63,7 @@ export default function Hud({ className = "" }: { className?: string }) {
             </g>
           );
         })}
-        <path d={`M${W - 150} ${cy}l12 -18h118v36h-118z`} fill="var(--hud-bg, #0b1115)" strokeWidth={1.5} />
+        <path d={`M${W - 150} ${cy}l12 -18h118v36h-118z`} fill="var(--hud-bg, #0d0d0e)" strokeWidth={1.5} />
         <text x={W - 128} y={cy + 6} className="hud-text hud-strong">11&apos;857</text>
         <text x={W - 138} y={cy + 42} className="hud-text">TÖDI 3&apos;614 M</text>
       </g>

@@ -1,0 +1,201 @@
+/* ---------- Welten: Aracle geht in das Projekt über ----------
+   Ohne Unterstützung für scrollgebundene Animationen steht jeder Kopf halb offen
+   still, beide Welten sind dann trotzdem zu sehen.
+   Bewegt werden nur transform und opacity. */
+.world { position: relative; --travel: 55svh; }
+.world-pin { position: relative; min-height: max(100svh, 38rem); overflow: clip; display: flex; flex-direction: column; isolation: isolate; }
+.world-pin img { background: transparent; }
+.world-shade { --shade: var(--color-bg); background:
+  linear-gradient(to top, var(--shade) 5%, color-mix(in srgb, var(--shade) 74%, transparent) 30%, transparent 64%),
+  linear-gradient(to bottom, color-mix(in srgb, var(--shade) 78%, transparent), transparent 10rem); pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .world:not(.world-still)::after { content: ""; display: block; height: var(--travel); }
+    .world:not(.world-still) .world-pin { position: sticky; top: 0; }
+  }
+}
+/* Deckel: Aracle steht zuerst ganz da und gibt dann den Blick frei */
+.lid { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .lid { animation: lid 900ms ease 350ms backwards; } }
+@keyframes lid { from { opacity: 1; } }
+
+/* --- Highside: Aracle reisst auf, darunter liegt die Rennstrecke --- */
+.rift, .rift-in { position: absolute; inset: 0; }
+.rift-in { transform: translate3d(var(--x), var(--y), 0) rotate(var(--r)); }
+.rift-edge { position: absolute; inset: 0; background: #0a0c0d; transform: translate3d(var(--e), 0.55vw, 0); }
+.rift-lt { --x: -12vw; --y: -3svh; --r: -1.4deg; --e: 0.7vw; --go: -62vw; --up: -14svh; }
+.rift-lb { --x: -15vw; --y: 5svh; --r: 1.1deg; --e: 0.8vw; --go: -78vw; --up: 12svh; }
+.rift-rt { --x: 13vw; --y: -6svh; --r: 1.2deg; --e: -0.7vw; --go: 66vw; --up: -22svh; }
+.rift-rb { --x: 15vw; --y: 4svh; --r: -1deg; --e: -0.8vw; --go: 80vw; --up: 14svh; }
+@media (prefers-reduced-motion: no-preference) {
+  .rift-in { animation: rift-open 1500ms cubic-bezier(0.7, 0, 0.12, 1) 350ms backwards; }
+}
+@keyframes rift-open { 0% { transform: none; } 22% { transform: translate3d(calc(var(--x) * 0.045), calc(var(--y) * 0.05), 0); } 34% { transform: translate3d(calc(var(--x) * 0.045), calc(var(--y) * 0.05), 0); } }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rift { animation: rift-go linear both; animation-timeline: scroll(root); animation-range: 0 55svh; }
+  }
+}
+@keyframes rift-go { to { transform: translate3d(var(--go), var(--up), 0); } }
+
+/* Bilder zwischen zwei schrägen Rissen, sie greifen ineinander */
+.pane { display: grid; gap: 0.5rem; }
+.pane-a, .pane-b, .pane-c { position: relative; overflow: clip; aspect-ratio: 4 / 5; }
+.pane-a { clip-path: polygon(0 0, 100% 4%, 91% 100%, 4% 96%); }
+.pane-b { clip-path: polygon(5% 3%, 96% 0, 100% 91%, 0 100%); }
+.pane-c { clip-path: polygon(0 5%, 100% 0, 95% 97%, 8% 100%); }
+.pane img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+.pane li:hover img { transform: scale(1.04); }
+@media (min-width: 768px) {
+  .pane { display: block; position: relative; aspect-ratio: 16 / 8.6; }
+  .pane > li { position: absolute; inset: 0; aspect-ratio: auto; }
+  .pane-a { clip-path: polygon(0 0, 39.5% 0, 32% 46%, 37.5% 100%, 0 100%); }
+  .pane-b { clip-path: polygon(40% 0, 70.5% 0, 66% 38%, 74% 100%, 38% 100%, 32.5% 46%); }
+  .pane-c { clip-path: polygon(71% 0, 100% 0, 100% 100%, 74.5% 100%, 66.5% 38%); }
+  .pane-a img { width: 40%; }
+  .pane-b img { width: 42%; margin-left: 32%; }
+  .pane-c img { width: 36%; margin-left: 65%; }
+}
+@media (prefers-reduced-motion: reduce) { .pane img { transition: none; } }
+
+/* --- Beer Game: Bier steigt --- */
+.pour-clip { transform: translateY(-46svh); }
+.pour-back { transform: translateY(46svh); }
+.pour-beer { height: 150svh; transform: translateY(-46svh); }
+.pour-foam { position: absolute; left: -2%; width: 104%; top: -6.5rem; height: 8.5rem; filter: drop-shadow(0 10px 18px rgb(80 38 6 / 0.35)); }
+/* schmal: Schaum nicht stauchen, sondern links und rechts überstehen lassen */
+@media (max-width: 900px) { .pour-foam { width: 60rem; max-width: none; left: calc(50% - 30rem); top: -5rem; height: 6.5rem; } }
+.pour-bubble { position: absolute; top: 58svh; border-radius: 999px; border: 1px solid rgb(255 240 205 / 0.65); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pour-clip, .pour-beer { animation: pour-up 2100ms cubic-bezier(0.3, 0, 0.15, 1) 350ms backwards; }
+  .pour-back { animation: pour-up 2100ms cubic-bezier(0.3, 0, 0.15, 1) 350ms backwards; }
+  .pour-bubble { animation: pour-bubble linear infinite; }
+}
+@keyframes pour-up { from { transform: none; } }
+@keyframes pour-bubble { 0% { transform: none; opacity: 0; } 15%, 80% { opacity: 0.8; } 100% { transform: translateY(-54svh); opacity: 0; } }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pour { animation: pour-go linear both; animation-timeline: scroll(root); animation-range: 0 55svh; }
+    .pour-back2 { animation: pour-go-back linear both; animation-timeline: scroll(root); animation-range: 0 55svh; }
+  }
+}
+@keyframes pour-go { to { transform: translateY(-74svh); } }
+@keyframes pour-go-back { to { transform: translateY(74svh); } }
+
+/* --- Hosting: das Tor im Berg --- */
+.gate, .gate-in, .gate-leaf { position: absolute; inset: 0; }
+.world-cloud { --split: 50%; }
+@media (min-width: 900px) { .world-cloud { --split: 66%; } }
+.gate-l { --x: -19vw; --go: -52vw; }
+.gate-r { --x: 19vw; --go: 40vw; }
+.gate-in { transform: translateX(var(--x)); }
+.gate-l .gate-leaf { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.gate-r .gate-leaf { clip-path: inset(0 0 0 var(--split)); }
+.gate-edge { position: absolute; inset: 0 auto; width: 1.1rem; background: linear-gradient(to right, #333334, #171718 30%, #0e0e0f); }
+.gate-l .gate-edge { left: var(--split); box-shadow: 1.2rem 0 3rem rgb(0 0 0 / 0.6); }
+.gate-r .gate-edge { right: calc(100% - var(--split)); transform: scaleX(-1); box-shadow: 1.2rem 0 3rem rgb(0 0 0 / 0.6); }
+@media (prefers-reduced-motion: no-preference) { .gate-in { animation: gate-open 2000ms cubic-bezier(0.75, 0, 0.15, 1) 400ms backwards; } }
+@keyframes gate-open { 0% { transform: translateX(calc(var(--x) * -0.057)); } 18%, 28% { transform: none; } }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gate { animation: gate-go linear both; animation-timeline: scroll(root); animation-range: 0 55svh; }
+  }
+}
+@keyframes gate-go { to { transform: translateX(var(--go)); } }
+
+/* --- Minecraft: Block für Block --- */
+.cover-169 { position: absolute; left: 50%; top: 50%; width: max(100vw, calc(max(100svh, 38rem) * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+.block169 { position: absolute; width: 6.28%; height: 11.16%; background: url("/images/hero/kloentalersee-pixel.png") no-repeat; background-size: 1600% 900%; image-rendering: pixelated; }
+.block-gone { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .block-gone { display: block; animation: block-break 420ms steps(6) var(--t) both; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .block-left { animation: block-break linear both; animation-timeline: scroll(root); animation-range: calc(var(--s) * 1svh) calc(var(--s) * 1svh + 9svh); }
+  }
+}
+@keyframes block-break { 0% { transform: none; opacity: 1; } 99% { opacity: 1; } 100% { transform: translateY(40%) scale(0.18) rotate(24deg); opacity: 0; } }
+
+/* --- Swizzly: Streifen im Fahrtwind --- */
+.slice, .slice-in { position: absolute; inset: 0; }
+.slice-in { transform: translateX(var(--x)); }
+@media (prefers-reduced-motion: no-preference) { .slice-in { animation: slice-off 1300ms cubic-bezier(0.8, 0, 0.1, 1) var(--t) backwards; } }
+@keyframes slice-off { from { transform: none; } }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .slice { animation: slice-go linear both; animation-timeline: scroll(root); animation-range: 0 52svh; }
+  }
+}
+@keyframes slice-go { to { transform: translateX(var(--go)); } }
+
+/* --- Portal: Kreis (Zelda) oder Stern (Sakuto) --- */
+.portal { position: absolute; inset: 0; transform-origin: var(--px) var(--py); --px: 73%; --py: 46%; --pr: min(33vh, 23vw); }
+.portal-star { --px: 66%; --py: 44%; --pr: min(62vh, 40vw); }
+.portal-plane { position: absolute; inset: 0; }
+.portal-circle .portal-plane { -webkit-mask-image: radial-gradient(circle at var(--px) var(--py), transparent var(--pr), #000 calc(var(--pr) + 1px)); mask-image: radial-gradient(circle at var(--px) var(--py), transparent var(--pr), #000 calc(var(--pr) + 1px)); }
+.portal-ring { position: absolute; left: var(--px); top: var(--py); width: calc(var(--pr) * 2.2); height: calc(var(--pr) * 2.2); transform: translate(-50%, -50%); overflow: visible; fill: none; stroke: var(--color-aqua); stroke-width: 1.2; }
+.portal-guest { position: absolute; left: 66%; top: 45%; width: min(46vh, 34vw); transform: translate(-50%, -50%); }
+.portal-guest img { -webkit-mask-image: linear-gradient(80deg, transparent 2%, #000 34%); mask-image: linear-gradient(80deg, transparent 2%, #000 34%); }
+@media (max-width: 767px) { .portal-guest { left: 56%; top: 34%; width: 62vw; } }
+@media (prefers-reduced-motion: no-preference) {
+  .portal-guest { animation: guest-in 900ms ease 700ms backwards; }
+  .portal-guest img { animation: guest-float 7s ease-in-out infinite alternate; }
+}
+@keyframes guest-in { from { opacity: 0; } }
+@keyframes guest-float { from { transform: translateY(-1.4%) rotate(-1deg); } to { transform: translateY(1.8%) rotate(1.4deg); } }
+@media (max-width: 767px) {
+  .portal-circle { --px: 50%; --py: 20svh; --pr: 32vw; }
+  .portal-star { --px: 56%; --py: 34%; --pr: 60vw; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .portal { animation: portal-go linear both; animation-timeline: scroll(root); animation-range: 0 60svh; }
+  }
+}
+@keyframes portal-go { to { transform: scale(5.5); } }
+
+/* --- Nebel --- */
+.fog-lake { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(100deg, #000 24%, rgb(0 0 0 / 0.7) 34%, transparent 50%); mask-image: linear-gradient(100deg, #000 24%, rgb(0 0 0 / 0.7) 34%, transparent 50%); width: 170%; left: -20%; }
+.fog-in { position: absolute; inset: 0 auto 0 11.76%; width: 58.82%; }
+.fog-bank { position: absolute; left: 10%; width: 85%; height: 70%; }
+.fog-bank span { position: absolute; inset: 0; background: radial-gradient(closest-side, rgb(190 189 186 / 0.4), rgb(190 189 186 / 0.16) 55%, transparent); }
+.fog-a { top: 4%; } .fog-b { top: 38%; left: 28%; }
+@media (prefers-reduced-motion: no-preference) {
+  .fog-lake { animation: fog-in 2600ms cubic-bezier(0.4, 0, 0.1, 1) 300ms backwards; }
+  .fog-bank span { animation: fog-drift 26s ease-in-out infinite alternate; }
+  .fog-b span { animation-duration: 34s; animation-direction: alternate-reverse; }
+}
+@keyframes fog-in { from { transform: translateX(42%); } }
+@keyframes fog-drift { from { transform: translateX(-9%); } to { transform: translateX(11%) scale(1.12); } }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fog-in { animation: fog-out linear both; animation-timeline: scroll(root); animation-range: 0 50svh; }
+    .fog-bank { animation: fog-pass linear both; animation-timeline: scroll(root); animation-range: 0 55svh; }
+  }
+}
+.route-step { opacity: 1; }
+@media (max-width: 767px) { .world-milvia .fog-lake { left: -95%; } .world-milvia .fog-bank { opacity: 0.5; } }
+@media (prefers-reduced-motion: no-preference) { .route-step { animation: route-step 260ms ease var(--t) backwards; } }
+@keyframes route-step { from { opacity: 0; } }
+@keyframes fog-out { to { opacity: 0; } }
+@keyframes fog-pass { to { transform: translateX(-34%); opacity: 0; } }
+
+/* --- Entwurf und fertiges Modell (RexusMods, Aracle Living) --- */
+.draft { --p: 0.46; --at: calc(1.75rem + (100% - 3.5rem) * var(--p)); }
+.draft-clip, .draft-back { position: absolute; inset: 0; }
+.draft-clip { overflow: clip; transform: translateX(var(--at)); }
+.draft-back { transform: translateX(calc(-1.75rem - (100% - 3.5rem) * var(--p))); }
+.draft-line { position: absolute; inset: 0; transform: translateX(var(--at)); }
+.draft-line::before { content: ""; position: absolute; inset: 0 auto 0 -1px; width: 2px; background: var(--color-ink); }
+.draft-range { position: absolute; inset: 38% 0 auto; width: 100%; height: 3.5rem; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; pointer-events: none; }
+.draft-range::-webkit-slider-runnable-track { background: transparent; height: 3.5rem; }
+.draft-range::-moz-range-track { background: transparent; height: 3.5rem; }
+.draft-range::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 3.5rem; height: 3.5rem; border: 0; border-radius: 999px; cursor: ew-resize; background: var(--color-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d0d0e' stroke-width='2'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 1.5rem no-repeat; transition: transform 200ms var(--ease-out); }
+.draft-range::-moz-range-thumb { pointer-events: auto; width: 3.5rem; height: 3.5rem; border: 0; border-radius: 999px; cursor: ew-resize; background: var(--color-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d0d0e' stroke-width='2'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 1.5rem no-repeat; }
+.draft-range::-webkit-slider-thumb:hover { transform: scale(1.06); }
+.draft-range::-webkit-slider-thumb:active { transform: scale(0.95); }
+.draft-range:focus-visible { outline: none; }
+.draft-range:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--color-aqua); outline-offset: 3px; }
+.draft-range:focus-visible::-moz-range-thumb { outline: 3px solid var(--color-aqua); outline-offset: 3px; }
+@media (max-width: 767px) { .draft-range { top: 26%; } }

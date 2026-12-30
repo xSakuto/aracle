@@ -1,4 +1,5 @@
-import Contours from "@/components/alpine/Contours";
+import World, { Scene, Shade } from "@/components/worlds/World";
+import { Gate } from "@/components/worlds/effects";
 import InquiryForm from "@/components/InquiryForm";
 
 export const metadata = {
@@ -14,11 +15,6 @@ const offers = [
   { name: "Webhosting", text: "Wir richten deine Website oder Web-App ein, und du kümmerst dich nur noch um den Inhalt." },
 ];
 
-const showcase = [
-  { src: "/images/cloud/server-rack.webp", alt: "Nahaufnahme eines Server-Racks", caption: "Eigene Hardware im Glarnerland" },
-  { src: "/Brand_assets/images/heros/cloudhosting.jpg", alt: "Cloud-Hosting Visual", caption: "Alles läuft auf Aracle Cloud" },
-];
-
 const specs: [string, string][] = [
   ["Standort", "Kanton Glarus"],
   ["Hardware", "Eigene Server"],
@@ -26,22 +22,19 @@ const specs: [string, string][] = [
   ["Netzwerk", "UniFi"],
 ];
 
-// Aracle Cloud als eigene Landing Page: Signalgrün statt Gletscherblau, sonst Aracle.
+// Aracle Cloud als eigene Landing Page: Signalgrün als Hauptfarbe, sonst Aracle.
 export default function HostingPage() {
   return (
     <div className="theme-cloud">
-      <header className="relative flex min-h-[88svh] flex-col overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-0 text-aqua">
-          <div className="absolute left-[64%] top-[50%] w-[max(95%,64rem)] -translate-x-1/2 -translate-y-1/2 opacity-80">
-            <Contours label={false} />
-          </div>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_22%_62%,rgb(11_17_21/0.94),rgb(11_17_21/0.35)_70%,transparent)]" />
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg to-transparent" />
-        </div>
-
-        <div className="wrap relative mt-auto pb-16 pt-32 md:pb-24">
+      <World name="cloud">
+        <Scene>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/cloud/aracle-cloud-hosting-logo.png" alt="Aracle Cloud, Cloud Hosting" width={1580} height={370} className="mb-8 h-20 w-auto bg-transparent md:h-28" data-rise />
+          <img src="/images/cloud/server-rack.webp" alt="" width={1920} height={1278} fetchPriority="high" className="h-full w-full object-cover" />
+          <Gate />
+          <Shade />
+        </Scene>
+
+        <div className="wrap mt-auto pb-12 pt-32 md:pb-16">
           <p className="small inline-flex items-center gap-2.5 text-ink/85" data-rise>
             <span aria-hidden className="led" />
             Aracle Cloud · Eigene Server im Kanton Glarus
@@ -58,7 +51,7 @@ export default function HostingPage() {
             </div>
           </div>
         </div>
-      </header>
+      </World>
 
       <section aria-label="Angebot" className="wrap">
         <ul className="grid border-y border-line md:grid-cols-3">
@@ -71,18 +64,28 @@ export default function HostingPage() {
         </ul>
       </section>
 
-      <section aria-label="Einblicke" className="wrap py-[var(--section)]">
-        <ul className="grid gap-4 sm:grid-cols-2 md:gap-6">
-          {showcase.map((s) => (
-            <li key={s.src}>
-              <figure>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.src} alt={s.alt} loading="lazy" className="aspect-[4/3] w-full rounded-[var(--radius)] object-cover" />
-                <figcaption className="small mt-2 text-muted">{s.caption}</figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
+      <section aria-labelledby="standort-title" className="relative mt-[var(--section)] overflow-clip">
+        <div aria-hidden className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/Brand_assets/images/heros/cloudhosting.jpg" alt="" width={1600} height={1067} loading="lazy" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--color-bg)_8%,color-mix(in_srgb,var(--color-bg)_86%,transparent)_42%,color-mix(in_srgb,var(--color-bg)_35%,transparent))]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,var(--color-bg),transparent_22%,transparent_78%,var(--color-bg))]" />
+        </div>
+        <div className="wrap relative py-[clamp(7rem,14vw,13rem)]">
+          <h2 id="standort-title" className="display max-w-[14ch]" data-split>Bei uns im Glarnerland.</h2>
+          <p className="lead mt-6 max-w-[36ch] text-ink/85">
+            Unsere Server stehen im Kanton Glarus, nicht irgendwo. Wenn etwas ist, fragst du
+            direkt die Person, die sie betreut.
+          </p>
+          <dl className="mt-10 max-w-[30rem] border-b border-ink/20">
+            {specs.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 border-t border-ink/20 py-3">
+                <dt className="text-ink/65">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
       <section id="panel" aria-labelledby="panel-title" className="wrap scroll-mt-24 py-[var(--section)]">
@@ -122,14 +125,6 @@ export default function HostingPage() {
               Kapazität und Preis klären wir pro Projekt. Du bekommst eine ehrliche Einschätzung,
               ob es bei uns passt.
             </p>
-            <dl className="mt-10 border-b border-line">
-              {specs.map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-4 border-t border-line py-3 text-[0.9375rem]">
-                  <dt className="text-muted">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
           <div className="md:col-span-7 md:col-start-6">
             <InquiryForm defaultType="hosting" compact placeholder="Was soll laufen, wie viele Leute nutzen es, und ab wann?" />

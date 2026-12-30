@@ -37,8 +37,9 @@ export interface StatusOverview {
   lastRun: string | null;
 }
 
-const zurichDay = (d: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+// Einmal anlegen: der Formatierer ist teuer und wird bei langen Störungen pro Minute gebraucht
+const zurichFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit" });
+const zurichDay = (d: Date) => zurichFmt.format(d);
 
 function lastDays(n: number) {
   const out: string[] = [];

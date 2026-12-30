@@ -1,80 +1,78 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-import { fmtDuration, fmtNum, type MemberRow } from "@/lib/bot-types";
+import { useDeferredValue, useMemo, useState } from "react";
+import { NoMatch, SearchField } from "@/components/dashboard/ui/ListTools";
+import { Empty } from "@/components/dashboard/ui/Page";
+import WaitLink from "@/components/dashboard/ui/WaitLink";
+import { fmtDuration, type MemberRow } from "@/lib/bot-types";
+import { num } from "@/lib/dashboard/format";
 
-export default function MemberTable({
-  members,
-  rankType,
-  guildId,
-}: {
-  members: MemberRow[];
-  rankType: "voice" | "text" | null;
-  guildId: string;
-}) {
-  const [q, setQ] = useState("");
-  const query = q.trim().toLowerCase();
-  const rows = query ? members.filter((m) => m.name.toLowerCase().includes(query) || m.id.includes(query)) : members;
+// Grosse Server haben hunderte Mitglieder: nur einen Teil zeichnen, der Rest kommt auf Wunsch.
+const STEP = 50;
+
+export default function MemberTable({ members, rankType, guildId }: { members: MemberRow[]; rankType: "voice" | "text" | null; guildId: string }) {
+  const [search, setSearch] = useState("");
+  const [shown, setShown] = useState(STEP);
+  const q = useDeferredValue(search).trim().toLowerCase();
+  const rows = useMemo(() => (q ? members.filter((m) => m.name.toLowerCase().includes(q) || m.id.includes(q)) : members), [members, q]);
+
+  if (!members.length) return <Empty title="Noch keine Mitglieder">Der Bot kennt auf diesem Server noch niemanden.</Empty>;
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="dash-help">
-          {rows.length === members.length ? `${fmtNum(members.length)} Mitglieder` : `${fmtNum(rows.length)} von ${fmtNum(members.length)}`}
-          , sortiert nach {rankType === "voice" ? "Voice-Zeit" : "XP"}
-        </p>
-        <label className="sr-only" htmlFor="member-search">Mitglied suchen</label>
-        <input
+    <div className="dash-in dash-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+        <SearchField
           id="member-search"
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Name oder ID suchen"
-          autoComplete="off"
-          className="dash-input max-w-[18rem]"
+          label="Name oder ID suchen"
+          value={search}
+          onChange={(v) => {
+            setSearch(v);
+            setShown(STEP);
+          }}
         />
+        <p className="dash-help nums" aria-live="polite">
+          {rows.length === members.length ? `${num(members.length)} Mitglieder` : `${num(rows.length)} von ${num(members.length)}`}, sortiert nach{" "}
+          {rankType === "voice" ? "Voice-Zeit" : "XP"}
+        </p>
       </div>
 
-      <div className="dash-panel mt-4 overflow-x-auto !p-0">
-        <table className="w-full min-w-[40rem] text-left text-sm">
+      {rows.length === 0 ? (
+        <NoMatch onReset={() => setSearch("")} />
+      ) : (
+        <table className="dash-table">
           <thead>
-            <tr className="text-xs text-muted">
-              <th className="px-4 py-3 font-medium">Mitglied</th>
-              <th className="px-4 py-3 font-medium">Level und XP</th>
-              <th className="px-4 py-3 font-medium">Voice</th>
-              <th className="px-4 py-3 font-medium">Rang</th>
-              <th className="px-4 py-3" />
+            <tr>
+              <th scope="col">Mitglied</th>
+              <th scope="col" className="max-sm:hidden">Level</th>
+              <th scope="col">XP</th>
+              <th scope="col" className="max-sm:hidden">Voice</th>
+              <th scope="col" className="max-md:hidden">Rang</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((m) => (
-              <tr key={m.id} className="border-t border-[#24272c] transition-colors hover:bg-[#161f25]">
-                <td className="px-4 py-2.5">
-                  <Link href={`/dashboard/bot/mitglieder/${m.id}?g=${guildId}`} className="flex items-center gap-3">
+            {rows.slice(0, shown).map((m) => (
+              <tr key={m.id}>
+                <td className="w-1/2">
+                  <WaitLink href={`/dashboard/bot/mitglieder/${m.id}?g=${guildId}`} wait className="flex min-h-9 items-center gap-3 underline-offset-4 hover:underline active:opacity-70">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={m.avatar} alt="" loading="lazy" className="h-7 w-7 shrink-0 rounded-full bg-[#24272c] object-cover" />
-                    <span className="truncate">{m.name}</span>
-                  </Link>
+                    <img src={m.avatar} alt="" width={28} height={28} loading="lazy" decoding="async" className="h-7 w-7 shrink-0 rounded-full bg-raised object-cover" />
+                    <span className="break-words">{m.name}</span>
+                  </WaitLink>
                 </td>
-                <td className="nums px-4 py-2.5">Level {m.level} · {fmtNum(m.xp)}</td>
-                <td className="nums px-4 py-2.5">{fmtDuration(m.seconds)}</td>
-                <td className="px-4 py-2.5">{m.rank ?? <span className="text-muted">keiner</span>}</td>
-                <td className="px-4 py-2.5 text-right">
-                  <Link href={`/dashboard/bot/mitglieder/${m.id}?g=${guildId}`} className="text-muted hover:text-ink">
-                    Verwalten
-                  </Link>
-                </td>
+                <td className="nums max-sm:hidden">{m.level}</td>
+                <td className="nums">{num(m.xp)}</td>
+                <td className="nums whitespace-nowrap max-sm:hidden">{fmtDuration(m.seconds)}</td>
+                <td className="max-md:hidden">{m.rank ?? <span className="text-muted">Keiner</span>}</td>
               </tr>
             ))}
-            {rows.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-muted">Niemand gefunden.</td>
-              </tr>
-            )}
           </tbody>
         </table>
-      </div>
-    </>
+      )}
+      {rows.length > shown && (
+        <button type="button" onClick={() => setShown((n) => n + STEP * 2)} className="dash-btn-quiet m-5">
+          Weitere anzeigen ({num(rows.length - shown)})
+        </button>
+      )}
+    </div>
   );
 }

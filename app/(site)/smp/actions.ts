@@ -1,5 +1,6 @@
 "use server";
 
+import { mailto as mailtoLink } from "@/data/company";
 import { headers } from "next/headers";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { createPublicClient } from "@/lib/supabase/server";
@@ -96,6 +97,6 @@ export async function applySmp(_prev: ApplyState, form: FormData): Promise<Apply
   }
 
   if (stored || mailed) return { status: "sent", ign: v.ign };
-  const mailto = `mailto:info@aracle.ch?subject=${encodeURIComponent(`AracleSMP-Bewerbung: ${v.ign}`)}&body=${encodeURIComponent(body(v))}`;
+  const mailto = mailtoLink(`AracleSMP-Bewerbung: ${v.ign}`, body(v));
   return { status: "unavailable", mailto, values: v };
 }

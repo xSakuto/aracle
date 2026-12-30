@@ -5,39 +5,17 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-let lenis: Lenis | null = null;
-
-// Weiches Scrollen plus alle scrollgesteuerten Bewegungen der Seite.
+// Scrollgesteuerte Bewegungen der Seite. Das Scrollen selbst bleibt dem Browser überlassen:
+// kein Nachgleiten, die Seite steht, sobald das Mausrad steht.
 export default function Choreo() {
   const pathname = usePathname();
 
-  // Lenis einmal starten
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true, anchors: { offset: -64 } });
-    lenis.on("scroll", ScrollTrigger.update);
-    const raf = (time: number) => lenis?.raf(time * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
-    return () => {
-      gsap.ticker.remove(raf);
-      lenis?.destroy();
-      lenis = null;
-    };
-  }, []);
-
   // Pro Seite die Bewegungen aufbauen
   useEffect(() => {
-    // Bei Sprungmarken (z.B. /#leistungen) dorthin, sonst nach oben
-    const hash = location.hash ? document.querySelector<HTMLElement>(decodeURIComponent(location.hash)) : null;
-    if (hash) window.setTimeout(() => lenis?.scrollTo(hash, { offset: -64, immediate: true }), 60);
-    else lenis?.scrollTo(0, { immediate: true });
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const wide = matchMedia("(min-width: 768px)").matches;
     const splits: SplitText[] = [];
 
     const ctx = gsap.context(() => {
@@ -100,7 +78,7 @@ export default function Choreo() {
         );
       });
 
-      // Aqua flutet den Abschnitt von der Mitte aus
+      // Die Hauptfarbe flutet den Abschnitt von der Mitte aus
       gsap.utils.toArray<HTMLElement>("[data-flood]").forEach((el) => {
         const bg = el.querySelector<HTMLElement>("[data-flood-bg]");
         if (!bg) return;
@@ -117,43 +95,6 @@ export default function Choreo() {
             scrollTrigger: { trigger: el, start: "top 85%", end: "top 5%", scrub: true },
           },
         );
-      });
-
-      // Marken laufen horizontal durch, während der Abschnitt steht
-      gsap.utils.toArray<HTMLElement>("[data-hscroll]").forEach((el) => {
-        const track = el.querySelector<HTMLElement>("[data-hscroll-track]");
-        if (!track || !wide || reduce) return;
-        const dist = () => track.scrollWidth - innerWidth;
-        const tween = gsap.to(track, {
-          x: () => -dist(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: el,
-            start: "top top",
-            end: () => `+=${dist()}`,
-            scrub: 0.6,
-            pin: true,
-            invalidateOnRefresh: true,
-          },
-        });
-        // Bilder in den Karten wandern leicht gegen die Laufrichtung
-        track.querySelectorAll<HTMLElement>("[data-hscroll-img]").forEach((img) => {
-          gsap.fromTo(
-            img,
-            { xPercent: -8 },
-            {
-              xPercent: 8,
-              ease: "none",
-              scrollTrigger: {
-                trigger: img.parentElement,
-                containerAnimation: tween,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            },
-          );
-        });
       });
 
       // Laufband, das mit der Scrollgeschwindigkeit anzieht
@@ -195,21 +136,6 @@ export default function Choreo() {
           scrollTrigger: { trigger: el, start: "top 85%", once: true },
           onUpdate: () => (el.textContent = show(Math.round(obj.v))),
         });
-      });
-
-      // Grosse Schlusszeile wächst ins Bild
-      gsap.utils.toArray<HTMLElement>("[data-grow]").forEach((el) => {
-        if (reduce) return;
-        gsap.fromTo(
-          el,
-          { scale: 0.55, opacity: 0.2 },
-          {
-            scale: 1,
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: { trigger: el, start: "top 95%", end: "top 35%", scrub: true },
-          },
-        );
       });
     });
 

@@ -1,3 +1,4 @@
+import { COMPANY } from "@/data/company";
 // Dienste, die auf /status überwacht werden. Neue Dienste einfach hier ergänzen.
 // Geprüft wird jede Minute von aussen (Supabase ruft /api/status/run auf), damit
 // ein Ausfall des Heimservers auch dann auffällt, wenn dort gar nichts mehr läuft.
@@ -36,9 +37,9 @@ export const SERVICES: Service[] = [
     name: "aracle.ch",
     description: "Website und Team-Bereich",
     group: "Website & Apps",
-    check: { type: "http", url: "https://aracle.ch/robots.txt" },
+    check: { type: "http", url: `${COMPANY.url}/robots.txt` },
     public: true,
-    href: "https://aracle.ch",
+    href: COMPANY.url,
   },
   {
     id: "milvia",

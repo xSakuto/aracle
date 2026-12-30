@@ -1,21 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { SaveState } from "@/app/dashboard/actions";
-import { PILLARS, STATUS_ORDER, type GalleryItem, type Project } from "@/data/projects";
-import { createBrowserSupabase } from "@/lib/supabase/browser";
-
-function Section({ title, help, children }: { title: string; help: string; children: React.ReactNode }) {
-  return (
-    <section className="grid gap-4 border-t border-[#24272c] py-8 first:border-t-0 first:pt-0 lg:grid-cols-[13rem_1fr] lg:gap-8">
-      <div className="lg:pt-1.5">
-        <h2 className="font-sans text-base font-medium tracking-normal">{title}</h2>
-        <p className="dash-help mt-1">{help}</p>
-      </div>
-      <div className="dash-panel flex flex-col gap-4">{children}</div>
-    </section>
-  );
-}
+import { Check, FormSection as Section, SaveBar, useSaveForm } from "@/components/dashboard/ui/Form";
+// Nur Typen: als Wert importiert käme der ganze Projektkatalog mit in den Browser
+import type { GalleryItem, Pillar, Project, ProjectStatus } from "@/data/projects";
 
 function Field({ id, label, help, children }: { id: string; label: string; help?: string; children: React.ReactNode }) {
   return (
@@ -41,13 +30,13 @@ function Tags({ name, value, onChange, placeholder }: { name: string; value: str
       {value.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-1.5">
           {value.map((t) => (
-            <li key={t} className="inline-flex items-center gap-1 rounded-full bg-raised py-1 pl-3 pr-1 text-sm">
+            <li key={t} className="inline-flex items-center gap-1 rounded-full bg-raised pl-3 text-sm">
               {t}
               <button
                 type="button"
                 aria-label={`${t} entfernen`}
                 onClick={() => onChange(value.filter((x) => x !== t))}
-                className="grid h-6 w-6 place-items-center rounded-full text-muted transition-colors hover:bg-[#2e3238] hover:text-ink active:scale-90"
+                className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-line hover:text-ink active:opacity-60"
               >
                 ×
               </button>
@@ -108,9 +97,9 @@ function Pairs<A extends string, B extends string>({
   return (
     <div>
       <input type="hidden" name={name} value={JSON.stringify(value)} />
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col">
         {value.map((x, i) => (
-          <li key={i} className="grid gap-2 rounded-[10px] border border-[#24272c] p-3 sm:grid-cols-[12rem_1fr_auto]">
+          <li key={i} className="grid gap-2 border-b border-line/60 py-3 first:pt-0 sm:grid-cols-[12rem_minmax(0,1fr)_auto]">
             <input value={x[a]} onChange={(e) => set(i, a, e.target.value)} placeholder={labelA} aria-label={labelA} className="dash-input" />
             {longB ? (
               <textarea value={x[b]} onChange={(e) => set(i, b, e.target.value)} placeholder={labelB} aria-label={labelB} rows={2} className="dash-input !min-h-[2.5rem]" />
@@ -147,6 +136,7 @@ async function uploadImage(slug: string, file: File): Promise<{ url?: string; wi
   });
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
   const path = `${slug}/${Date.now()}.${ext}`;
+  const { createBrowserSupabase } = await import("@/lib/supabase/browser");
   const supabase = createBrowserSupabase();
   const { error } = await supabase.storage.from("projects").upload(path, file, { cacheControl: "31536000", upsert: false });
   if (error) return { error: `Hochladen fehlgeschlagen: ${error.message}` };
@@ -158,15 +148,18 @@ export default function ProjectForm({
   hidden,
   action,
   isCustom,
+  statuses,
+  pillars,
 }: {
   project: Project;
+  statuses: ProjectStatus[];
+  pillars: Pillar[];
   hidden: boolean;
   action: (prev: SaveState, form: FormData) => Promise<SaveState>;
   /** Im Dashboard angelegt, nicht in data/projects.ts */
   isCustom: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
-  const [dirty, setDirty] = useState(false);
+  const { state, pending, dirty, touch, form } = useSaveForm(action);
   const [scope, setScope] = useState(project.scope);
   const [tech, setTech] = useState(project.techStack);
   const [next, setNext] = useState(project.next ?? []);
@@ -179,21 +172,10 @@ export default function ProjectForm({
   const [upload, setUpload] = useState<{ busy: boolean; error?: string }>({ busy: false });
   const coverRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
-  const touch = () => setDirty(true);
   const wrap = <T,>(fn: (v: T) => void) => (v: T) => {
     fn(v);
     touch();
   };
-
-  useEffect(() => {
-    if (state.ok) setDirty(false);
-  }, [state]);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    addEventListener("beforeunload", warn);
-    return () => removeEventListener("beforeunload", warn);
-  }, [dirty]);
 
   async function onCover(file: File) {
     setUpload({ busy: true });
@@ -224,7 +206,7 @@ export default function ProjectForm({
     setGallery((g) => g.map((x, j) => (j === i ? ({ ...x, ...patch } as GalleryItem) : x)));
 
   return (
-    <form action={formAction} onChange={touch} className="max-w-[60rem]">
+    <form {...form}>
       <input type="hidden" name="slug" value={project.slug} />
       <input type="hidden" name="coverImage" value={cover} />
       <input type="hidden" name="gallery" value={JSON.stringify(gallery)} />
@@ -244,12 +226,12 @@ export default function ProjectForm({
         <div className="grid gap-4 sm:grid-cols-3">
           <Field id="status" label="Status">
             <select id="status" name="status" defaultValue={project.status} className="dash-input">
-              {STATUS_ORDER.map((s) => <option key={s}>{s}</option>)}
+              {statuses.map((s) => <option key={s}>{s}</option>)}
             </select>
           </Field>
           <Field id="pillar" label="Bereich">
             <select id="pillar" name="pillar" defaultValue={project.pillar} className="dash-input">
-              {PILLARS.map((p) => <option key={p}>{p}</option>)}
+              {pillars.map((p) => <option key={p}>{p}</option>)}
             </select>
           </Field>
           <Field id="year" label="Seit">
@@ -260,14 +242,8 @@ export default function ProjectForm({
           <input id="owner" name="owner" maxLength={80} defaultValue={project.owner} className="dash-input" />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" name="featured" defaultChecked={Boolean(project.featured)} className="h-4 w-4 accent-[var(--color-aqua)]" />
-            In der Übersicht breit zeigen
-          </label>
-          <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" name="hidden" defaultChecked={hidden} className="h-4 w-4 accent-[var(--color-aqua)]" />
-            Auf der Website verstecken
-          </label>
+          <Check name="featured" defaultChecked={Boolean(project.featured)}>In der Übersicht breit zeigen</Check>
+          <Check name="hidden" defaultChecked={hidden}>Auf der Website verstecken</Check>
         </div>
         {isCustom && hidden && (
           <p className="dash-help">Neue Projekte sind zuerst versteckt. Häkchen entfernen, sobald alles drin ist.</p>
@@ -300,7 +276,7 @@ export default function ProjectForm({
 
       <Section title="Bilder" help="Titelbild für Kopf und Kachel, dazu die Galerie unter «Einblicke». Platzhalter zeigen, welches Bild noch fehlt.">
         <div className="flex flex-wrap items-start gap-4">
-          <div className="aspect-[16/10] w-56 overflow-hidden rounded-[10px] bg-raised">
+          <div className="aspect-[16/10] w-56 overflow-hidden rounded-[var(--radius)] bg-raised">
             {cover ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={cover} alt="Titelbild" className="h-full w-full object-cover" />
@@ -322,24 +298,24 @@ export default function ProjectForm({
           {gallery.length > 0 && (
             <ul className="mb-3 grid gap-3 sm:grid-cols-2">
               {gallery.map((g, i) => (
-                <li key={i} className="flex gap-3 rounded-[10px] border border-[#24272c] p-3">
+                <li key={i} className="flex gap-3 rounded-[var(--radius)] border border-line p-3">
                   <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-[6px] bg-raised">
                     {g.kind === "photo" ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={g.src} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <span className="grid h-full place-items-center border border-dashed border-[#3a3f47] text-[0.6875rem] text-muted">Platzhalter</span>
+                      <span className="grid h-full place-items-center border border-dashed border-line text-[0.6875rem] text-muted">Platzhalter</span>
                     )}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     {g.kind === "photo" && (
-                      <input value={g.alt} onChange={(e) => { setItem(i, { alt: e.target.value }); touch(); }} placeholder="Was ist zu sehen? (für Screenreader)" aria-label="Bildbeschreibung" className="dash-input !h-8" />
+                      <input value={g.alt} onChange={(e) => { setItem(i, { alt: e.target.value }); touch(); }} placeholder="Was ist zu sehen? (für Screenreader)" aria-label="Bildbeschreibung" className="dash-input !h-9" />
                     )}
-                    <input value={g.caption ?? ""} onChange={(e) => { setItem(i, { caption: e.target.value }); touch(); }} placeholder="Bildunterschrift" aria-label="Bildunterschrift" className="dash-input !h-8" />
+                    <input value={g.caption ?? ""} onChange={(e) => { setItem(i, { caption: e.target.value }); touch(); }} placeholder="Bildunterschrift" aria-label="Bildunterschrift" className="dash-input !h-9" />
                     <div className="flex gap-1">
-                      <button type="button" aria-label="Nach vorne" className="dash-btn-quiet !h-7 !px-2" onClick={() => { if (i > 0) { setGallery((x) => { const c = [...x]; [c[i - 1], c[i]] = [c[i], c[i - 1]]; return c; }); touch(); } }}>←</button>
-                      <button type="button" aria-label="Nach hinten" className="dash-btn-quiet !h-7 !px-2" onClick={() => { if (i < gallery.length - 1) { setGallery((x) => { const c = [...x]; [c[i + 1], c[i]] = [c[i], c[i + 1]]; return c; }); touch(); } }}>→</button>
-                      <button type="button" className="dash-btn-quiet !h-7 !px-2" onClick={() => { setGallery((x) => x.filter((_, j) => j !== i)); touch(); }}>Entfernen</button>
+                      <button type="button" aria-label="Nach vorne" className="dash-btn-quiet !h-9 !px-3" onClick={() => { if (i > 0) { setGallery((x) => { const c = [...x]; [c[i - 1], c[i]] = [c[i], c[i - 1]]; return c; }); touch(); } }}>←</button>
+                      <button type="button" aria-label="Nach hinten" className="dash-btn-quiet !h-9 !px-3" onClick={() => { if (i < gallery.length - 1) { setGallery((x) => { const c = [...x]; [c[i + 1], c[i]] = [c[i], c[i + 1]]; return c; }); touch(); } }}>→</button>
+                      <button type="button" className="dash-btn-quiet !h-9 !px-3" onClick={() => { setGallery((x) => x.filter((_, j) => j !== i)); touch(); }}>Entfernen</button>
                     </div>
                   </div>
                 </li>
@@ -375,22 +351,14 @@ export default function ProjectForm({
         <Pairs name="faq" value={faq} onChange={wrap(setFaq)} a="q" b="a" labelA="Frage" labelB="Antwort" longB addLabel="Frage hinzufügen" />
       </Section>
 
-      <div className="sticky bottom-0 -mx-1 flex flex-wrap items-center justify-end gap-4 bg-bg px-1 py-4">
-        <p aria-live="polite" className="text-sm">
-          {state.error ? (
-            <span className="text-danger">{state.error}</span>
-          ) : pending ? (
-            <span className="text-muted">Speichert…</span>
-          ) : dirty ? (
-            <span className="text-muted">Ungespeicherte Änderungen</span>
-          ) : state.ok ? (
-            <span className="text-muted">Gespeichert, auf der Website innert einer Minute sichtbar</span>
-          ) : null}
-        </p>
-        <button type="submit" disabled={pending || upload.busy} className="dash-btn">
-          Änderungen speichern
-        </button>
-      </div>
+      <SaveBar
+        state={state}
+        pending={pending}
+        dirty={dirty}
+        disabled={upload.busy}
+        label="Änderungen speichern"
+        saved="Gespeichert, auf der Website innert einer Minute sichtbar"
+      />
     </form>
   );
 }

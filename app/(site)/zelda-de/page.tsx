@@ -2,6 +2,8 @@ import Link from "next/link";
 import SheikahRing from "@/components/zelda/SheikahRing";
 import StickyJoin from "@/components/zelda/StickyJoin";
 import ZeldaLayers from "@/components/zelda/ZeldaLayers";
+import "@/components/worlds/worlds.css";
+import { Portal } from "@/components/worlds/effects";
 import { getProjectStats } from "@/lib/stats";
 import { ZELDA_DISCORD_INVITE, ZELDA_GUILD_ID } from "@/data/zelda";
 import { LiveNow, LiveOnline, LiveOnlineText } from "@/components/zelda/Live";
@@ -193,9 +195,10 @@ export default async function ZeldaDePage() {
             width={735}
             height={418}
             fetchPriority="high"
-            className="h-full w-full object-cover object-[50%_40%] md:opacity-45 md:blur-[2px]"
+            className="h-full w-full object-cover object-[50%_40%] bg-transparent"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_22_26/0.35),rgb(7_22_26/0.15)_35%,var(--zelda-bg)_96%)] md:bg-[radial-gradient(ellipse_65%_80%_at_25%_75%,var(--zelda-bg)_35%,rgb(7_22_26/0.55)_75%,rgb(7_22_26/0.25))]" />
+          <div className="absolute inset-0 overflow-clip"><Portal shape="circle" /></div>
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_22_26/0.5),transparent_35%,var(--zelda-bg)_98%)] md:bg-[radial-gradient(ellipse_62%_85%_at_16%_72%,var(--zelda-bg)_30%,rgb(7_22_26/0.6)_68%,transparent),linear-gradient(to_top,var(--zelda-bg),transparent_30%)]" />
         </div>
 
         {/* Desktop: Zelda und Navi rechts, wie gehabt */}

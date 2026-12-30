@@ -106,7 +106,7 @@ export const journey: JourneyStage[] = [
     items: [
       {
         name: "Launch von aracle.ch",
-        desc: "Aus vielen Projekten wird ein Studio. Aracle tritt als Creative Studio mit eigener Marke auf.",
+        desc: "Aus vielen Projekten wird eine Marke. Seither läuft alles unter dem Namen Aracle.",
         tag: "Kernmarke",
       },
       {

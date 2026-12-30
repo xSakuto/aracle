@@ -1,5 +1,6 @@
 import { team as staticTeam } from "@/data/team";
 import { projects } from "@/data/projects";
+import { asAccent, cleanPage, EMPTY_PAGE, type ProfilePage } from "@/data/profile-page";
 import { cleanSocials, type Social } from "@/data/socials";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { createPublicClient } from "@/lib/supabase/server";
@@ -29,18 +30,26 @@ export interface TeamMember {
   contactEmail?: string;
   /** Auf der /team-Übersicht gezeigt. false heisst: nur auf den eigenen Projektseiten. */
   listed: boolean;
+  /** ISO-Datum, seit wann dabei */
+  memberSince?: string;
+  /** Selbst gewählter Benutzertitel, sonst leer */
+  title: string;
 }
 
-/** Zusatzangaben fürs Profil, die erst mit supabase/2026-10-projects.sql in der Datenbank stehen. */
+/** Was nur das einzelne Profil braucht */
 export interface MemberExtras {
-  /** ISO-Datum, seit wann die Person dabei ist */
   memberSince?: string;
   location?: string;
+  /** Name vom verknüpften Discord-Konto */
+  discord?: string;
+  page: ProfilePage;
 }
 
 const LEGACY_PUBLIC_COLUMNS =
   "id, slug, name, role, bio, accent, photo_url, socials, is_lead, visible, sort";
-export const PUBLIC_PROFILE_COLUMNS = `${LEGACY_PUBLIC_COLUMNS}, quote, contact_email, listed`;
+const PUBLIC_COLUMNS = `${LEGACY_PUBLIC_COLUMNS}, quote, contact_email, listed`;
+const PUBLIC_V2_COLUMNS = `${PUBLIC_COLUMNS}, member_since`;
+const PUBLIC_V3_COLUMNS = `${PUBLIC_V2_COLUMNS}, title:page->>title`;
 
 function staticMembers(): TeamMember[] {
   return staticTeam.map((m, i) => ({
@@ -49,7 +58,9 @@ function staticMembers(): TeamMember[] {
     name: m.name,
     role: m.role,
     bio: m.bio,
-    accent: m.accent,
+    accent: asAccent(m.accent),
+    memberSince: m.since,
+    title: "",
     photo: m.photo,
     lead: Boolean(m.lead),
     sort: i * 10,
@@ -79,6 +90,8 @@ type ProfileRow = {
   quote?: string | null;
   contact_email?: string | null;
   listed?: boolean | null;
+  member_since?: string | null;
+  title?: string | null;
 };
 
 export function rowToMember(
@@ -91,12 +104,15 @@ export function rowToMember(
     name: row.name,
     role: row.role,
     bio: row.bio,
-    accent: row.accent,
+    accent: asAccent(row.accent),
+    // Solange in der Datenbank nichts steht, gilt die Angabe aus data/team.ts
+    memberSince: row.member_since ?? staticTeam.find((m) => m.slug === row.slug)?.since,
+    title: row.title ?? "",
     photo: row.photo_url ?? undefined,
     lead: row.is_lead,
     sort: row.sort,
     socials: cleanSocials(row.socials),
-    quote: row.quote ?? "",
+    quote: fixQuote(row.quote ?? ""),
     contactEmail: row.contact_email ?? undefined,
     listed: row.listed ?? true,
     projects: memberships
@@ -104,6 +120,13 @@ export function rowToMember(
       .map((m) => ({ slug: m.project_slug, role: m.role })),
   };
 }
+
+// Tippfehler, die noch so in der Datenbank stehen. Sobald das Profil im Teambereich
+// korrigiert ist, greift der Eintrag nicht mehr und kann weg.
+const QUOTE_FIXES: Record<string, string> = {
+  "the moon is beautiful isnt it": "The moon is beautiful, isn’t it?",
+};
+const fixQuote = (q: string) => QUOTE_FIXES[q.trim().toLowerCase()] ?? q;
 
 const bySort = (a: TeamMember, b: TeamMember) =>
   Number(b.lead) - Number(a.lead) || a.sort - b.sort || a.name.localeCompare(b.name);
@@ -115,7 +138,7 @@ export async function getTeam(): Promise<TeamMember[]> {
   try {
     const db = createPublicClient();
     const [profiles, members] = await Promise.all([
-      withProfileColumns((cols) => db.from("profiles").select(cols).eq("visible", true), PUBLIC_PROFILE_COLUMNS, LEGACY_PUBLIC_COLUMNS),
+      withProfileColumns((cols) => db.from("profiles").select(cols).eq("visible", true), PUBLIC_V3_COLUMNS, PUBLIC_V2_COLUMNS, PUBLIC_COLUMNS, LEGACY_PUBLIC_COLUMNS),
       db.from("project_members").select("profile_id, project_slug, role"),
     ]);
     if (profiles.error || members.error) throw profiles.error ?? members.error;
@@ -141,19 +164,22 @@ export async function getProjectTeam(slug: string) {
 // Zusatzangaben fürs Profil. Fehlen die Spalten noch, gelten die statischen Werte.
 export async function getMemberExtras(slug: string): Promise<MemberExtras> {
   const fallback = staticTeam.find((m) => m.slug === slug);
-  const base: MemberExtras = { memberSince: fallback?.since, location: fallback?.location };
+  const base: MemberExtras = { memberSince: fallback?.since, location: fallback?.location, page: EMPTY_PAGE };
   if (!supabaseConfigured) return base;
   try {
-    const { data, error } = await createPublicClient()
-      .from("profiles")
-      .select("member_since, location")
-      .eq("slug", slug)
-      .maybeSingle();
+    const db = createPublicClient();
+    const { data, error } = await withProfileColumns(
+      (cols) => db.from("profiles").select(cols).eq("slug", slug).maybeSingle(),
+      "member_since, location, discord_username, page",
+      "member_since, location, discord_username",
+    );
     if (error) throw error;
-    const row = data as { member_since: string | null; location: string | null } | null;
+    const row = data as unknown as { member_since: string | null; location: string | null; discord_username: string | null; page?: unknown } | null;
     return {
       memberSince: row?.member_since ?? base.memberSince,
       location: row?.location || base.location,
+      discord: row?.discord_username || undefined,
+      page: cleanPage(row?.page),
     };
   } catch {
     return base;

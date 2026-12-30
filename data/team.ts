@@ -1,3 +1,4 @@
+import { COMPANY } from "@/data/company";
 // Statische Team-Daten. Werden nur genutzt, solange Supabase nicht
 // eingerichtet ist, und dienen als Vorlage für supabase/seed.sql.
 import type { Social } from "@/data/socials";
@@ -21,7 +22,7 @@ export interface StaticMember {
   socials: Social[];
 }
 
-const DISCORD = "https://discord.gg/BgpKdzBYtD";
+const DISCORD = COMPANY.discord;
 
 export const team: StaticMember[] = [
   {
@@ -37,9 +38,9 @@ export const team: StaticMember[] = [
     since: "2017-01-01",
     location: "Glarus",
     socials: [
-      { type: "x", url: "https://x.com/AracleCH" },
+      { type: "x", url: COMPANY.x.url },
       { type: "discord", url: DISCORD },
-      { type: "instagram", url: "https://www.instagram.com/aracle.ch/" },
+      { type: "instagram", url: COMPANY.instagram.url },
     ],
   },
   {
@@ -55,7 +56,7 @@ export const team: StaticMember[] = [
     slug: "noah",
     name: "Noah",
     role: "Web-Developer",
-    bio: "Web-Entwickler im Studio. Bringt technisches Know-how für Web- und Softwareprojekte ein und unterstützt bei der Umsetzung.",
+    bio: "Web-Entwickler bei Aracle. Bringt technisches Know-how für Web- und Softwareprojekte ein und unterstützt bei der Umsetzung.",
     accent: "#5aa9e6",
     initials: "N",
     socials: [{ type: "discord", url: DISCORD }],

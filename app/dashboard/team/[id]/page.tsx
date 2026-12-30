@@ -1,9 +1,15 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import Contours from "@/components/alpine/Contours";
 import ProfileForm from "@/components/dashboard/ProfileForm";
-import { getProjectRows, mergeProjects } from "@/lib/projects";
+import { Notice, PageHead } from "@/components/dashboard/ui/Page";
+import SubmitButton from "@/components/dashboard/ui/SubmitButton";
+import { profileTiles } from "@/components/team/profileTiles";
+import { loadAllProjects } from "@/lib/dashboard/data";
+import { getActivity } from "@/lib/profile";
 import { requireAdmin, toProfile, withProfileColumns } from "@/lib/session";
 import { deleteMember, saveMember } from "../../actions";
+
+export const metadata = { title: "Profil bearbeiten" };
 
 export default async function EditMemberPage({
   params,
@@ -12,61 +18,47 @@ export default async function EditMemberPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ neu?: string; fehler?: string }>;
 }) {
-  const { supabase, me } = await requireAdmin();
-  // Auch versteckte und im Dashboard angelegte Projekte zum Zuordnen anbieten
-  const projects = mergeProjects((await getProjectRows()).map((r) => ({ ...r, hidden: false })));
-  const { id } = await params;
-  const { neu, fehler } = await searchParams;
-  const [{ data: row }, { data: members }] = await Promise.all([
+  const [{ supabase, me }, { id }, { neu, fehler }] = await Promise.all([requireAdmin(), params, searchParams]);
+  // loadAllProjects enthält auch versteckte und im Dashboard angelegte Projekte
+  const [{ projects }, { data: row }, { data: members }] = await Promise.all([
+    loadAllProjects(),
     withProfileColumns((cols) => supabase.from("profiles").select(cols).eq("id", id).maybeSingle()),
     supabase.from("project_members").select("profile_id, project_slug, role").eq("profile_id", id),
   ]);
   if (!row) notFound();
   const profile = toProfile(row as unknown as Parameters<typeof toProfile>[0], members ?? []);
-  const isMe = profile.id === me.id;
+  const { activity, ...counts } = await getActivity(profile.id, projects);
 
   return (
-    <div className="max-w-[72rem]">
-      <Link href="/dashboard/team" className="text-muted transition-colors hover:text-ink">
-        Team verwalten
-      </Link>
-      <h1 className="mt-2 font-sans text-2xl font-medium tracking-normal">{profile.name}</h1>
-      {neu && (
-        <p role="status" className="mt-2 text-sm">
-          Angelegt. Ergänze Projekte und hake «Auf der Teamseite zeigen» an, wenn alles stimmt.
-        </p>
-      )}
-      {fehler === "selbst" && (
-        <p role="alert" className="mt-2 text-sm text-danger">Dein eigenes Profil kannst du nicht löschen.</p>
-      )}
+    <>
+      <PageHead title={profile.name} help={profile.role || undefined} back={{ href: "/dashboard/team", label: "Team" }} />
+      {neu && <Notice>Angelegt. Ergänze Projekte und hake unter «Verwaltung» an, wo die Person erscheint.</Notice>}
+      {fehler === "selbst" && <Notice tone="error">Dein eigenes Profil kannst du nicht löschen.</Notice>}
 
-      <div className="mt-8">
-        <ProfileForm
-          profile={profile}
-          action={saveMember}
-          admin
-          projects={projects.map((p) => ({ slug: p.slug, title: p.title }))}
-        />
-      </div>
+      <ProfileForm
+        profile={profile}
+        action={saveMember}
+        admin
+        projects={projects.map((p) => ({ slug: p.slug, title: p.title }))}
+        tiles={profileTiles(projects)}
+        lines={<Contours label={false} />}
+        activity={activity}
+        counts={counts}
+        startTab={neu ? "verwaltung" : undefined}
+      />
 
-      {!isMe && (
-        <section aria-labelledby="danger-title" className="mt-12 border-t border-[#24272c] pt-8">
-          <h2 id="danger-title" className="font-sans text-base font-medium tracking-normal">Profil löschen</h2>
-          <p className="dash-help mt-1 max-w-[36rem]">
-            Entfernt {profile.name} von der Teamseite und aus allen Projekten. Das lässt sich nicht rückgängig machen.
-          </p>
-          <details className="mt-4">
-            <summary className="dash-btn-quiet cursor-pointer list-none text-danger">Löschen …</summary>
-            <form action={deleteMember} className="mt-3 flex flex-wrap items-center gap-3">
-              <input type="hidden" name="id" value={profile.id} />
-              <p className="text-sm">{profile.name} wirklich löschen?</p>
-              <button type="submit" className="dash-btn bg-danger text-bg hover:bg-[#ffa395]">
-                Ja, {profile.name} löschen
-              </button>
-            </form>
-          </details>
-        </section>
+      {profile.id !== me.id && (
+        <details className="mt-8">
+          <summary className="w-fit cursor-pointer text-danger underline-offset-4 hover:underline active:opacity-70">Profil löschen</summary>
+          <form action={deleteMember} className="mt-4 flex flex-wrap items-center gap-4">
+            <input type="hidden" name="id" value={profile.id} />
+            <p className="dash-help max-w-[36rem]">
+              Entfernt {profile.name} von der Teamseite und aus allen Projekten. Das lässt sich nicht rückgängig machen.
+            </p>
+            <SubmitButton busy="Löscht…" className="dash-btn dash-btn-danger">Ja, {profile.name} löschen</SubmitButton>
+          </form>
+        </details>
       )}
-    </div>
+    </>
   );
 }

@@ -1,5 +1,4 @@
-import Descent from "@/components/alpine/Descent";
-
+import { ADDRESS_LINE, COMPANY, host, mailto } from "@/data/company";
 export const metadata = {
   alternates: { canonical: "/datenschutz" }, title: "Datenschutz" };
 
@@ -12,12 +11,12 @@ const sections: { n: string; id?: string; title: string; body: React.ReactNode }
         Verantwortlich für die Datenbearbeitung auf dieser Website ist:
         <br />
         <br />
-        J. Nef | Aracle, Joel-Sananda Nef
+        {COMPANY.legalName}, {COMPANY.owner}
         <br />
-        Büel-Waid 12, 8750 Glarus, Schweiz
+        {ADDRESS_LINE}
         <br />
-        <a href="mailto:info@aracle.ch" className="link-under">
-          info@aracle.ch
+        <a href={mailto()} className="link-under">
+          {COMPANY.email}
         </a>
       </>
     ),
@@ -56,7 +55,7 @@ const sections: { n: string; id?: string; title: string; body: React.ReactNode }
   {
     n: "§ 5",
     title: "Cookies & Tracking",
-    body: "Für Besucherinnen und Besucher setzt diese Website keine Cookies, kein Tracking und keine Analyse-Tools ein. Es werden keine Nutzungsprofile erstellt. Schriften werden von unserem eigenen Server geladen, nicht von Google.",
+    body: "Für Besucherinnen und Besucher setzt diese Website keine Cookies, kein Tracking und keine Analyse-Tools ein. Es werden keine Nutzungsprofile erstellt. Dass du unseren Gruss schon gesehen hast, merkt sich nur dein eigener Browser, uns wird nichts übermittelt. Schriften werden von unserem eigenen Server geladen, nicht von Google. In den News können YouTube-Videos eingebettet sein. Sie laden erst, wenn du sie startest; dann verbindet sich dein Browser mit YouTube (Google), und Google kann Daten wie deine IP-Adresse bearbeiten und eigene Speicher im Browser anlegen.",
   },
   {
     n: "§ 5a",
@@ -66,18 +65,18 @@ const sections: { n: string; id?: string; title: string; body: React.ReactNode }
   {
     n: "§ 6",
     title: "Team-Login",
-    body: "Der Login-Bereich ist nur für Mitglieder des Aracle-Teams. Für die Anmeldung wird ein technisch notwendiges Cookie gesetzt, das die Sitzung speichert. Login, Teamprofile und Profilbilder werden bei Supabase Inc. gespeichert, einem Anbieter für Datenbanken und Authentifizierung. Gespeichert werden E-Mail-Adresse, Name, Rolle, Kurzbeschreibung, Profilbild und selbst angegebene Social-Media-Links. Diese Angaben (ausser der E-Mail-Adresse) erscheinen auf der Teamseite. Teammitglieder können ihre Angaben jederzeit selbst ändern oder die Löschung verlangen.",
+    body: "Der Login-Bereich ist nur für Mitglieder des Aracle-Teams. Für die Anmeldung wird ein technisch notwendiges Cookie gesetzt, das die Sitzung speichert. Login, Teamprofile und Profilbilder werden bei Supabase Inc. gespeichert, einem Anbieter für Datenbanken und Authentifizierung. Gespeichert werden E-Mail-Adresse, Name, Rolle, Kurzbeschreibung, Bilder und was Teammitglieder sonst selbst in ihr Profil schreiben, zum Beispiel Ort, Status, Social-Media-Links und Namen auf anderen Plattformen. Wer Discord verknüpft, dessen Discord-Name wird ebenfalls gespeichert und nur auf eigenen Wunsch angezeigt. Diese Angaben (ausser der E-Mail-Adresse) erscheinen auf der Teamseite. Teammitglieder können ihre Angaben jederzeit selbst ändern oder die Löschung verlangen.",
   },
   {
     n: "§ 6a",
     title: "Game-Server und Hosting",
-    body: "Wenn du bei Aracle Cloud einen Server bestellst, bearbeiten wir Vor- und Nachname, E-Mail-Adresse, Rechnungsangaben, Bestellungen, Rechnungen, Support-Tickets sowie Anmeldedaten wie IP-Adresse und Zeitpunkt. Das Kundenkonto (billing.aracle.ch) und das Server-Panel (panel.aracle.ch) laufen auf unseren eigenen Servern im Kanton Glarus; der Zugriff erfolgt über Cloudflare Inc. Zahlungen wickelt der Zahlungsanbieter ab, den du an der Kasse wählst; Kartendaten sehen wir nicht. Spielserver verarbeiten technisch bedingt die IP-Adressen und Spielernamen der Personen, die sich verbinden. Kundendaten bewahren wir auf, solange das Konto besteht, und Rechnungsdaten so lange, wie das Gesetz es verlangt (in der Regel 10 Jahre). Serverdaten löschen wir 7 Tage nach Vertragsende.",
+    body: `Wenn du bei Aracle Cloud einen Server bestellst, bearbeiten wir Vor- und Nachname, E-Mail-Adresse, Rechnungsangaben, Bestellungen, Rechnungen, Support-Tickets sowie Anmeldedaten wie IP-Adresse und Zeitpunkt. Das Kundenkonto (${host(COMPANY.billing)}) und das Server-Panel (${host(COMPANY.panel)}) laufen auf unseren eigenen Servern im Kanton Glarus; der Zugriff erfolgt über Cloudflare Inc. Zahlungen wickelt der Zahlungsanbieter ab, den du an der Kasse wählst; Kartendaten sehen wir nicht. Spielserver verarbeiten technisch bedingt die IP-Adressen und Spielernamen der Personen, die sich verbinden. Kundendaten bewahren wir auf, solange das Konto besteht, und Rechnungsdaten so lange, wie das Gesetz es verlangt (in der Regel 10 Jahre). Serverdaten löschen wir 7 Tage nach Vertragsende.`,
   },
   {
     n: "§ 6b",
     id: "community",
     title: "Community-Seite und Spielzeit",
-    body: "Auf unseren Gameservern zählen wir die aktive Spielzeit pro Spielkonto und Tag (Minecraft-UUID, Steam-ID oder Charaktername, dazu der Spielername). Auf community.aracle.ch kannst du dich mit Discord anmelden; wir erhalten dabei nur Discord-ID, Namen und Profilbild, keine E-Mail-Adresse. Optional verknüpfst du Steam (wir erhalten nur die Steam-ID und den öffentlichen Steam-Namen); Minecraft übernehmen wir aus der Verknüpfung, die du im Discord mit /link gemacht hast. Daraus entstehen dein Profil, das Aracle-Level und die Ranglisten, ergänzt um deine XP vom Aracle-Bot und aus den Minecraft-Minigames. Öffentlich erscheinen nur Spieler, die sich selbst angemeldet haben; das Profil lässt sich jederzeit verbergen oder löschen. Für die Anmeldung wird ein technisch notwendiges Cookie gesetzt. Alle Daten liegen auf unseren eigenen Servern im Kanton Glarus, der Zugriff erfolgt über Cloudflare Inc.",
+    body: `Auf unseren Gameservern zählen wir die aktive Spielzeit pro Spielkonto und Tag (Minecraft-UUID, Steam-ID oder Charaktername, dazu der Spielername). Auf ${host(COMPANY.community)} kannst du dich mit Discord anmelden; wir erhalten dabei nur Discord-ID, Namen und Profilbild, keine E-Mail-Adresse. Optional verknüpfst du Steam (wir erhalten nur die Steam-ID und den öffentlichen Steam-Namen); Minecraft übernehmen wir aus der Verknüpfung, die du im Discord mit /link gemacht hast. Daraus entstehen dein Profil, das Aracle-Level und die Ranglisten, ergänzt um deine XP vom Aracle-Bot und aus den Minecraft-Minigames. Öffentlich erscheinen nur Spieler, die sich selbst angemeldet haben; das Profil lässt sich jederzeit verbergen oder löschen. Für die Anmeldung wird ein technisch notwendiges Cookie gesetzt. Alle Daten liegen auf unseren eigenen Servern im Kanton Glarus, der Zugriff erfolgt über Cloudflare Inc.`,
   },
   {
     n: "§ 7",
@@ -95,8 +94,8 @@ const sections: { n: string; id?: string; title: string; body: React.ReactNode }
         </ul>
         <span className="mt-3 block">
           Anfragen an:{" "}
-          <a href="mailto:info@aracle.ch" className="link-under">
-            info@aracle.ch
+          <a href={mailto()} className="link-under">
+            {COMPANY.email}
           </a>
         </span>
       </>
@@ -122,7 +121,6 @@ export default function DatenschutzPage() {
             Kurz gesagt: kein Tracking, keine Cookies für Besucher. Gespeichert
             wird nur, was der Betrieb und der Team-Login brauchen.
           </p>
-          <Descent className="mt-14 hidden w-[12rem] md:block" />
         </div>
       </div>
       <div className="col-span-12 flex flex-col gap-12 md:col-span-6 md:col-start-7 md:pt-4">

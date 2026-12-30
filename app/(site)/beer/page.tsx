@@ -1,10 +1,17 @@
+import { COMPANY } from "@/data/company";
 import { getProject } from "@/data/projects";
 import ProjectCredits from "@/components/project/ProjectCredits";
 import Changelog from "@/components/project/Changelog";
 import { getProjectUpdates } from "@/lib/projects";
+import { SITE_URL } from "@/lib/site";
+import World, { Scene, Shade } from "@/components/worlds/World";
+import { Pour } from "@/components/worlds/effects";
+import Tap from "@/components/beer/Tap";
+import "@/components/beer/beer.css";
 
 export const revalidate = 60;
-import { SITE_URL } from "@/lib/site";
+
+const STEAM = "https://store.steampowered.com/app/3438570/BEER/";
 
 const TITLE = "BEER: The Rusty Mug · Eine kleine Online-Taverne für bis zu vier";
 const DESCRIPTION =
@@ -28,18 +35,17 @@ export const metadata = {
 };
 
 const tables = [
-  { title: "Roulette", host: "mit Bierhard" },
-  { title: "Blackjack", host: "mit Hopfried" },
-  { title: "Meiern", host: "Würfel und Bluff, am Würfeltisch" },
-  { title: "Darts", host: "an der Wand, 501 mit Double-Out" },
+  { title: "Roulette", host: "mit Bierhard", r: "-7deg" },
+  { title: "Blackjack", host: "mit Hopfried", r: "4deg" },
+  { title: "Meiern", host: "Würfel, Bluff und Schielen", r: "-3deg" },
+  { title: "Darts", host: "501 mit Double-Out", r: "8deg" },
 ];
 
-const also = [
-  "Bis zu 4 Spieler, Einladungen über Steam",
-  "Proximity-Voice: je weiter weg jemand steht, desto leiser ist er",
-  "Ein Plattenspieler mit Musik, ein Bonsai, den die ganze Taverne gemeinsam giesst, und eine Uhr mit der echten Zeit",
-  "Achievements, Bestenlisten, Steam Cloud",
-  "Deutsch und Englisch",
+const house: { title: string; text: string }[] = [
+  { title: "Die Biersitzung", text: "Sobald zwei in der Taverne sind, läuft die Sitzung. Wer 20 Minuten nichts trinkt, verdurstet, und dann ist für alle Schluss. Die längsten Abende hängen auf der Ehrentafel." },
+  { title: "Dein Look", text: "Vor dem Spiegel wählst du Gefäss, Haare, Augen, Schnauzer, Hut und Namensschild. Den Rest kaufst du mit Taler oder findest ihn. Manche Sammelkrüge sind richtig selten." },
+  { title: "Leise und laut", text: "Proximity-Voice: Je weiter weg jemand steht, desto leiser ist er. Einladen geht direkt über Steam, zu viert ist die Taverne voll." },
+  { title: "Kleine Dinge", text: "Ein Plattenspieler mit Musik, ein Bonsai, den alle zusammen giessen, und eine Uhr mit der echten Zeit. Auf Deutsch und Englisch." },
 ];
 
 const faq: { q: string; a: string }[] = [
@@ -87,7 +93,7 @@ export default async function BeerPage() {
         applicationCategory: "GameApplication",
         operatingSystem: "Windows",
         creator: { "@id": `${SITE_URL}/#org` },
-        sameAs: ["https://store.steampowered.com/app/3438570/BEER/"],
+        sameAs: [STEAM],
       },
       {
         "@type": "FAQPage",
@@ -97,142 +103,98 @@ export default async function BeerPage() {
   };
 
   return (
-    <div className="theme-beer">
+    <div className="theme-beer beer-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <header className="relative flex min-h-[86svh] flex-col overflow-hidden">
-        <div aria-hidden className="absolute inset-0">
+      {/* Das Bier steigt über den Klöntalersee, darunter kommt die Taverne zum Vorschein */}
+      <World name="beer">
+        <Scene>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/beer/rusty-mug.webp"
-            alt=""
-            width={1600}
-            height={1067}
-            fetchPriority="high"
-            data-parallax="0.08"
-            className="h-[112%] w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-[#1c0f03]/35 mix-blend-multiply" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-bg)_12%,rgb(28_15_3/0.55)_55%,rgb(28_15_3/0.25))]" />
-        </div>
+          <img src="/images/beer/rusty-mug.webp" alt="" width={1920} height={720} fetchPriority="high" className="h-full w-full object-cover object-[62%_50%]" />
+          <Pour />
+          <Shade />
+        </Scene>
 
-        <div className="wrap relative mt-auto pb-14 pt-32 md:pb-20">
-          <p className="kicker text-aqua" data-rise>Free to Play · Bald auf Steam</p>
-          <h1 className="mt-6" data-rise>
-            <span className="sr-only">The Rusty Mug</span>
+        <div className="wrap mt-auto pb-10 pt-28 md:pb-14">
+          <h1 data-rise>
+            <span className="sr-only">BEER: The Rusty Mug</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/beer/beer-logo.png" alt="" aria-hidden width={960} height={540} fetchPriority="high" className="h-auto w-[min(80vw,40rem)] bg-transparent" />
+            <img src="/images/beer/beer-logo.png" alt="" aria-hidden width={960} height={540} fetchPriority="high" className="h-auto w-[min(78vw,34rem)] drop-shadow-[0_10px_30px_rgb(30_12_0/0.6)]" />
           </h1>
-          <div className="mt-8 flex flex-col gap-6 border-t border-ink/15 pt-6 md:flex-row md:items-end md:justify-between" data-rise style={{ ["--i" as string]: 2 }}>
-            <p className="lead max-w-[38ch] text-ink/90">
-              Eine kleine Online-Taverne für dich und bis zu drei Freunde. Ihr seid keine Menschen, sondern Fässer und Bierkrüge mit Wackelaugen.
+          <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between" data-rise style={{ ["--i" as string]: 2 }}>
+            <p className="lead max-w-[38ch]">
+              Eine kleine Online-Taverne für dich und bis zu drei Freunde. Gratis, bald auf Steam.
             </p>
-            <a href="https://store.steampowered.com/app/3438570/BEER/" target="_blank" rel="noopener noreferrer" className="btn self-start md:self-auto">
+            <a href={STEAM} target="_blank" rel="noopener noreferrer" className="btn self-start md:self-auto">
               Auf Steam merken <span aria-hidden>↗</span>
             </a>
           </div>
         </div>
-      </header>
+      </World>
 
-      <section aria-labelledby="what-title" className="wrap grid gap-10 py-[var(--section)] md:grid-cols-12">
-        <div className="md:col-span-4">
-          <h2 id="what-title" className="head">Worum geht es?</h2>
-        </div>
-        <div className="md:col-span-7 md:col-start-6">
-          <p className="lead max-w-[46ch] text-ink/90">
-            Ihr seid keine Menschen, sondern Fässer und Bierkrüge mit Wackelaugen und einem Zapfhahn als Nase.
-            Ihr zapft Bier, trinkt es, stosst an, verliert euer Geld am Roulette und werft euch Bierdeckel
-            an den Kopf. Mehr muss man nicht wissen.
+      <div className="beer-room">
+        <section aria-labelledby="zapfen-title" className="wrap grid items-center gap-12 py-[var(--section)] md:grid-cols-12">
+          <div className="md:col-span-6">
+            <h2 id="zapfen-title" className="mega" data-split>Pour one.</h2>
+            <p className="lead mt-6 max-w-[34ch]">
+              Ihr seid keine Menschen, sondern Fässer und Bierkrüge mit Wackelaugen und einem Zapfhahn als Nase.
+            </p>
+            <p className="mt-5 max-w-[46ch] text-ink/80">
+              Jedes Bier hebt den Pegel. Der Raum schwankt, die Hand zittert, und irgendwann liegst du
+              am Boden. Der Milchhahn in der Ecke macht dich wieder nüchtern. Du kannst auch den ganzen
+              Abend nur Milch trinken, das zählt genauso.
+            </p>
+          </div>
+          <div className="md:col-span-5 md:col-start-8"><Tap /></div>
+        </section>
+      </div>
+
+      <section aria-labelledby="tables-title" className="wrap py-[var(--section)]">
+        <div className="grid gap-6 md:grid-cols-12 md:items-end">
+          <h2 id="tables-title" className="mega md:col-span-7" data-split>Take a seat.</h2>
+          <p className="text-ink/80 md:col-span-5">
+            Beim Meiern kannst du unter den Becher schielen, aber die anderen sehen dich dabei. Beim Darts
+            schwankt nach drei Bier der Arm. Gespielt wird um Taler, die gibt es nur im Spiel und sie lassen
+            sich nicht kaufen.
           </p>
         </div>
-      </section>
-
-      <section aria-labelledby="pouring-title" className="wrap grid gap-10 border-t border-line py-[var(--section)] md:grid-cols-12">
-        <div className="md:col-span-4">
-          <h2 id="pouring-title" className="head">Zapfen.</h2>
-        </div>
-        <div className="md:col-span-7 md:col-start-6">
-          <p className="max-w-[48ch] text-ink/80">
-            Den Hahn öffnest du mit der Maus. Zu weit offen und du hast einen Krug voller Schaum. Zu wenig,
-            und alle schauen dir beim Warten zu. Was du verschüttest, wird zur Pfütze, und jemand muss sie
-            aufwischen. Nefilou, der Wirt, gibt dafür zwei Münzen Trinkgeld.
-          </p>
-          <p className="mt-4 max-w-[48ch] text-ink/80">
-            Jedes Bier erhöht deinen Alkoholpegel. Der Raum fängt an zu schwanken, deine Hand zittert, und
-            irgendwann wirst du ohnmächtig. Der Milchhahn in der Ecke macht dich wieder nüchtern. Du kannst
-            auch den ganzen Abend nur Milch trinken, das zählt genauso.
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="tables-title" className="wrap border-t border-line py-[var(--section)]">
-        <h2 id="tables-title" className="head">Am Tisch.</h2>
-        <p className="mt-4 max-w-[48ch] text-ink/80">
-          Beim Meiern kannst du unter den Becher schielen, aber die anderen sehen dich dabei. Beim Darts
-          schwankt dein Arm, und nach drei Bier schwankt er ziemlich. Gespielt wird um Taler. Die gibt es nur
-          im Spiel und sie lassen sich nicht kaufen.
-        </p>
-        <ul className="mt-8 grid border-y border-line sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mats mt-12">
           {tables.map((t) => (
-            <li key={t.title} className="border-b border-line py-6 last:border-b-0 sm:px-6 sm:[&:nth-child(odd)]:border-r sm:[&:nth-child(odd)]:pl-0 lg:border-b-0 lg:border-r lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0">
-              <h3 className="text-[clamp(1.25rem,1rem+0.6vw,1.625rem)] font-[620] tracking-[-0.02em]">{t.title}</h3>
-              <p className="small mt-2 text-muted">{t.host}</p>
+            <li key={t.title} className="mat" style={{ ["--r" as string]: t.r }}>
+              <h3>{t.title}</h3>
+              <p>{t.host}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="session-title" className="wrap grid gap-10 border-t border-line py-[var(--section)] md:grid-cols-12">
-        <div className="md:col-span-4">
-          <h2 id="session-title" className="head">Die Biersitzung.</h2>
-        </div>
-        <div className="md:col-span-7 md:col-start-6">
-          <p className="max-w-[48ch] text-ink/80">
-            Sobald zwei Personen in der Taverne sind, startet die Sitzung. Bleibst du 20 Minuten ohne Drink,
-            verdurstest du, und die Sitzung endet für alle. Die längsten Sitzungen landen auf der Ehrentafel
-            an der Wand und in den Steam-Bestenlisten.
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="looks-title" className="wrap grid gap-10 border-t border-line py-[var(--section)] md:grid-cols-12">
-        <div className="md:col-span-4">
-          <h2 id="looks-title" className="head">Look.</h2>
-        </div>
-        <div className="md:col-span-7 md:col-start-6">
-          <p className="max-w-[48ch] text-ink/80">
-            Im Kleiderschrank steht ein Spiegel. Davor wählst du dein Gefäss, Haare, Augen, Brauen, Mund,
-            Schnauzer, Hut und Namensschild. Einiges hast du von Anfang an, den Rest kaufst du mit Taler oder
-            findest ihn. Ab und zu bekommst du beim Spielen einen Sammelkrug für deine Vitrine, ein paar davon
-            sind richtig selten.
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="also-title" className="wrap border-t border-line py-[var(--section)]">
-        <h2 id="also-title" className="head">Dazu.</h2>
-        <ul className="mt-8 border-b border-line">
-          {also.map((a) => (
-            <li key={a} className="border-t border-line py-4 text-[0.9375rem] text-ink/80">{a}</li>
+      <section aria-label="Was es sonst noch gibt" className="wrap pb-[var(--section)]">
+        <ul className="grid gap-x-12 gap-y-10 border-t border-line pt-10 sm:grid-cols-2">
+          {house.map((h) => (
+            <li key={h.title}>
+              <h3 className="font-[family-name:var(--font-display)] text-[clamp(1.5rem,1.1rem+1.2vw,2.25rem)] font-bold leading-[1.05] tracking-[-0.035em]">{h.title}</h3>
+              <p className="mt-3 max-w-[48ch] text-ink/80">{h.text}</p>
+            </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="alpha-title" className="wrap grid gap-10 border-t border-line py-[var(--section)] md:grid-cols-12">
-        <div className="md:col-span-4">
-          <h2 id="alpha-title" className="head">Alpha.</h2>
-        </div>
-        <div className="md:col-span-7 md:col-start-6">
-          <p className="max-w-[48ch] text-ink/80">
-            Ich mache dieses Spiel alleine, und es ist noch in der Alpha. Es gibt Bugs, und manches sieht nächsten
-            Monat anders aus. Wenn dir etwas auffällt oder etwas fehlt, sag es mir auf Discord. Manches ist nur im
-            Spiel, weil jemand danach gefragt hat.
+      <section aria-label="Stand des Spiels" className="bg-[#e0943a] text-[#1c0f03]">
+        <div className="wrap py-[clamp(4rem,8vw,7rem)]">
+          <p className="max-w-[24ch] font-[family-name:var(--font-display)] text-[clamp(2rem,1rem+4vw,4.75rem)] font-bold leading-[1] tracking-[-0.045em]">
+            Ich mache dieses Spiel alleine, und es ist noch in der Alpha.
           </p>
+          <p className="mt-6 max-w-[52ch] text-[1.0625rem]">
+            Es gibt Bugs, und manches sieht nächsten Monat anders aus. Wenn dir etwas auffällt oder fehlt, sag es
+            mir auf <a href={COMPANY.discord} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4 transition-opacity hover:opacity-70 focus-visible:!outline-[#1c0f03] active:opacity-50">Discord</a>.
+            Manches ist nur im Spiel, weil jemand danach gefragt hat.
+          </p>
+          <p className="mt-6 font-semibold">Joel</p>
         </div>
       </section>
 
       {updates.length > 0 && (
-        <section id="changelog" aria-labelledby="changelog-title" className="wrap grid scroll-mt-24 gap-10 border-t border-line py-[var(--section)] md:grid-cols-12">
+        <section id="changelog" aria-labelledby="changelog-title" className="wrap grid scroll-mt-24 gap-10 py-[var(--section)] md:grid-cols-12">
           <div className="md:col-span-4">
             <h2 id="changelog-title" className="head">Changelog.</h2>
             <p className="small mt-3 max-w-[30ch] text-muted">Was sich in der Taverne zuletzt geändert hat.</p>
@@ -263,7 +225,7 @@ export default async function BeerPage() {
             <p className="small text-muted">Gemacht von</p>
             <ProjectCredits slug="beer-game" fallback={p?.team} />
           </div>
-          <a href="https://store.steampowered.com/app/3438570/BEER/" target="_blank" rel="noopener noreferrer" className="btn-quiet self-start md:self-auto">
+          <a href={STEAM} target="_blank" rel="noopener noreferrer" className="btn-quiet self-start md:self-auto">
             Auf Steam ansehen <span aria-hidden>↗</span>
           </a>
         </div>

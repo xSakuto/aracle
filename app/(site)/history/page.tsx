@@ -1,69 +1,65 @@
+import "@/components/journey/journey.css";
 import Link from "next/link";
-import Panorama from "@/components/alpine/Panorama";
+import Ridge from "@/components/alpine/Ridge";
+import Journey, { type JourneyImage } from "@/components/journey/Journey";
 import { GLAERNISCH } from "@/data/panorama/glaernisch";
-import Journey from "@/components/journey/Journey";
+import { TOEDI } from "@/data/panorama/toedi";
+import { WIGGIS } from "@/data/panorama/wiggis";
 import { journey } from "@/data/journey";
+import { projects } from "@/data/projects";
 
 export const metadata = {
   alternates: { canonical: "/history" },
   title: "The Aracle Journey",
-  description: "Von einem YouTube-Kanal zum Creative & Technology Studio. Die Geschichte von Aracle seit 2017.",
+  description: "Zehn Jahre Aracle in Bildern: Kanäle, Communitys, Server, Marken und Spiele seit 2017, Jahr für Jahr.",
 };
 
+// Welches Bild zu welchem Jahr gehört. Aus der Zeit von RexArmy und RA Coding
+// gibt es keine Bilder, dort steht ein Glarner Gipfel.
+const YEAR_IMAGE: Record<string, string> = {
+  "2017": "sakuto", "2021": "rexusmods", "2022": "aracle-cloud-hosting", "2023": "aracle",
+  "2024": "highside", "2025": "beer-game", "2026": "milvia",
+};
+const RIDGES = {
+  "2018": <Ridge data={WIGGIS} depths={[2, 1]} drawn className="w-full" />,
+  "2019": <Ridge data={GLAERNISCH} depths={[2, 1]} drawn className="w-full" />,
+  "2020": <Ridge data={TOEDI} depths={[2, 1]} drawn className="w-full" />,
+};
+
+const linked = new Set(journey.flatMap((s) => s.items.map((it) => it.project)));
+const images: JourneyImage[] = [
+  ...projects
+    .filter((p) => p.coverImage && linked.has(p.slug))
+    .map((p) => ({ id: p.slug, src: p.coverImage!, position: p.coverPosition, caption: p.title }))
+    // Das Bild des ersten Jahres zuerst laden
+    .sort((a, b) => Number(b.id === YEAR_IMAGE[journey[0].year]) - Number(a.id === YEAR_IMAGE[journey[0].year])),
+  { id: "aracle", src: "/images/hero/kloentalersee-1280.webp", position: "55% 45%", caption: "Klöntalersee, das Titelbild von aracle.ch" },
+];
+
 export default function HistoryPage() {
-  const first = journey[0].year;
   return (
-    <>
-      <header className="wrap pt-28 md:pt-36">
-        <div className="grid gap-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-8">
-            <p className="kicker text-aqua" data-rise>
-              {first} bis heute
-            </p>
-            <h1 className="mega mt-5" data-split="load">
-              The Aracle Journey.
-            </h1>
-          </div>
-          <p className="text-ink/80 md:col-span-4" data-rise style={{ ["--i" as string]: 2 }}>
-            Angefangen hat alles 2017 mit einem YouTube-Kanal, und hier kannst
-            du Station für Station nachverfolgen, wie daraus ein Studio wurde.
+    <Journey
+      stages={journey}
+      images={images}
+      yearImage={YEAR_IMAGE}
+      ridges={RIDGES}
+      intro={
+        <header key="intro" className="pb-14 pt-10 lg:flex lg:min-h-[74svh] lg:flex-col lg:justify-end lg:pb-16 lg:pt-28">
+          <h1 className="display" data-split="load">The Aracle Journey.</h1>
+          <p className="lead mt-6 max-w-[34ch] text-ink/85" data-rise style={{ ["--i" as string]: 2 }}>
+            Zehn Jahre, viele Ideen. Einiges läuft bis heute, anderes haben wir wieder beendet. Gelernt haben wir bei allem etwas.
           </p>
-        </div>
-      </header>
-
-      {/* Die Geschichte beginnt im Glarnerland: der Glärnisch, vom Schilt aus */}
-      <div className="mt-16 md:mt-10">
-        <Panorama
-          data={GLAERNISCH}
-          labels={[
-            { peak: "Vrenelisgärtli", title: "Glärnisch", sub: "Vrenelisgärtli", row: 0 },
-            { peak: "Ruchen", row: 1, side: "right", minor: true },
-            { peak: "Bächistock", row: 2, side: "left", minor: true },
-          ]}
-          yMax={420}
-          mobileView={{ x0: 300, x1: 1200 }}
-        />
-      </div>
-
-      <div className="wrap pb-[var(--section)]">
-        <Journey stages={journey} />
-
-        {/* Ziel des Wegs: heute */}
-        <div className="relative grid grid-cols-12 gap-x-3 border-t border-line pt-14 md:gap-x-8">
-          <div className="col-span-12 pl-12 md:col-span-8 md:col-start-3 md:pl-0 md:text-center">
-            <p className="journey-year !text-aqua">Heute</p>
-            <h2 className="head mt-3">Where the path continues.</h2>
-            <p className="mx-auto mt-4 max-w-[34rem] text-ink/80">
-              Der Weg geht weiter, vielleicht mit deinem Projekt. Erzähl uns,
-              woran du arbeitest.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3 md:justify-center">
-              <Link href="/kontakt" className="btn">Projekt anfragen</Link>
-              <Link href="/projekte" className="btn-quiet">Alle Projekte</Link>
-            </div>
-          </div>
+        </header>
+      }
+    >
+      <div className="border-t border-line py-16 lg:pb-[var(--section)]">
+        <h2 className="display" data-split>What&rsquo;s next?</h2>
+        <p className="lead mt-5 max-w-[34ch] text-ink/80">Vielleicht etwas mit dir. Erzähl uns, woran du gerade tüftelst.</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/kontakt" className="btn">Projekt anfragen</Link>
+          <Link href="/projekte" className="btn-quiet">Alle Projekte</Link>
         </div>
       </div>
-    </>
+    </Journey>
   );
 }

@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import ProjectPoster from "@/components/visuals/ProjectPoster";
+import World, { Lake, Scene, Shade } from "@/components/worlds/World";
+import { Blocks, Fog, Portal, Route } from "@/components/worlds/effects";
+import Draft from "@/components/worlds/Draft";
 import { projectHref, projects as staticProjects, type Project, type ProjectStatus } from "@/data/projects";
 import { getProjects, getProjectUpdates } from "@/lib/projects";
 import { formatStat, getExternalUpdates, getProjectStats } from "@/lib/stats";
@@ -93,8 +95,6 @@ const statusNote: Partial<Record<ProjectStatus, string>> = {
   Pausiert: "Kann wieder aufgenommen werden.",
   Eingestellt: "Nicht mehr in Betrieb.",
 };
-
-const posterTone: Record<string, "slate" | "glacier" | "glow"> = { highside: "glow", "beer-game": "glacier" };
 
 function ExtLink({ url, label, className = "link-under" }: { url: string; label: string; className?: string }) {
   return url.startsWith("/") ? (
@@ -195,32 +195,35 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     <article key={p.slug} className="pb-[var(--section)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd(p)) }} />
 
-      {/* Hero: grosses Hintergrundbild, wie bei den eigenen Landing Pages */}
-      <header className="relative flex min-h-[64svh] flex-col overflow-hidden md:min-h-[74svh]">
-        <div aria-hidden className="absolute inset-0">
-          {p.coverImage ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={p.coverImage}
-                alt=""
-                width={1600}
-                height={1067}
-                fetchPriority="high"
-                data-parallax="0.06"
-                style={p.coverPosition ? { objectPosition: p.coverPosition } : undefined}
-                className="h-[112%] w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-[#0b1115]/30 mix-blend-multiply" />
-            </>
-          ) : (
-            <ProjectPoster project={p} tone={posterTone[p.slug] ?? "slate"} size="lg" className="h-full w-full" />
-          )}
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-bg)_12%,rgb(11_17_21/0.55)_55%,rgb(11_17_21/0.25))]" />
-          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-bg/70 to-transparent" />
-        </div>
+      {/* Hero: Aracle geht in die Welt des Projekts über, je nach Projekt anders */}
+      <World name={p.slug} still={p.slug === "aracle-living"}>
+        {p.slug === "aracle-living" && p.coverImage ? (
+          <Draft photo={p.coverImage} wire="/images/living/raum-linien.webp" label="Zwischen Plan und fertigem Raum ziehen">
+            <Lake />
+            <div aria-hidden className="absolute inset-0 bg-bg/60" />
+          </Draft>
+        ) : (
+          <Scene>
+            {p.coverImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p.slug === "sakuto" ? "/images/sakuto/sakuto-nacht.webp" : p.coverImage} alt="" width={1600} height={1067} fetchPriority="high" style={p.coverPosition ? { objectPosition: p.coverPosition } : undefined} className="h-full w-full object-cover" />
+            ) : (
+              // Ohne eigenes Bild verschwindet der See einfach im Nebel
+              <div className="h-full w-full bg-[radial-gradient(ellipse_at_70%_30%,#434342,#171718_70%)]" />
+            )}
+            {p.slug === "milvia" && <Route />}
+            {p.slug === "sakuto" ? <Portal shape="star" /> : p.slug === "all-the-clients" ? <Blocks /> : <Fog />}
+            {p.slug === "sakuto" && (
+              <div className="portal-guest">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/sakuto/sakuto-ghost.webp" alt="" width={1000} height={816} className="h-auto w-full bg-transparent" />
+              </div>
+            )}
+            <Shade />
+          </Scene>
+        )}
 
-        <div className="wrap relative mt-auto pb-10 pt-28 md:pb-14 md:pt-36">
+        <div className="wrap pointer-events-none mt-auto pb-10 pt-28 md:pb-14 md:pt-36 [&_a]:pointer-events-auto">
           <nav aria-label="Brotkrumen" className="small text-muted" data-rise>
             <Link href="/projekte" className="transition-colors hover:text-ink">Projekte</Link>
             <span aria-hidden className="mx-2">/</span>
@@ -242,7 +245,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             {primaryLink && <ExtLink url={primaryLink.url} label={primaryLink.label} className="btn self-start md:self-auto" />}
           </div>
         </div>
-      </header>
+      </World>
 
       {/* Kanal-Projekte: zuerst die Zahlen und Videos, dann der Hintergrund */}
       {channels && (
@@ -408,7 +411,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <li key={r.slug} data-reveal style={{ ["--i" as string]: i }}>
                 <ProjectTile
                   project={r}
-                  tone={posterTone[r.slug]}
+                  tone={r.slug === "highside" ? "glow" : r.slug === "beer-game" ? "glacier" : undefined}
                   people={team.filter((m) => m.projects.some((x) => x.slug === r.slug)).map((m) => ({ slug: m.slug, name: m.name, photo: m.photo, accent: m.accent }))}
                 />
               </li>

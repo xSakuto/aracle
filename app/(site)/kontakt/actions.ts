@@ -1,5 +1,6 @@
 "use server";
 
+import { mailto as mailtoLink } from "@/data/company";
 import { headers } from "next/headers";
 import { BUDGETS, PROJECT_TYPES, budgetLabel, typeLabel } from "@/data/inquiry";
 import { supabaseConfigured } from "@/lib/supabase/config";
@@ -37,7 +38,7 @@ function mailtoFor(v: Record<string, string>) {
   ]
     .filter((l) => l !== "")
     .join("\n");
-  return `mailto:info@aracle.ch?subject=${encodeURIComponent(`Projektanfrage: ${typeLabel(v.type)}`)}&body=${encodeURIComponent(body)}`;
+  return mailtoLink(`Projektanfrage: ${typeLabel(v.type)}`, body);
 }
 
 async function notifyByMail(v: Record<string, string>) {

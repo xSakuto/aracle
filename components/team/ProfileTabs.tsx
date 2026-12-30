@@ -4,23 +4,26 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Reiter auf dem Profil (Übersicht, Projekte, Aktivität). Der aktive Reiter
 // steht in der Adresse (#projekte), damit man direkt dorthin verlinken kann.
-export default function ProfileTabs({ tabs }: { tabs: { id: string; label: string; count?: number; content: ReactNode }[] }) {
-  const [active, setActive] = useState(tabs[0]?.id);
+export default function ProfileTabs({ tabs, start }: { tabs: { id: string; label: string; count?: number; content: ReactNode }[]; start?: string }) {
+  const first = tabs.some((t) => t.id === start) ? start! : tabs[0]?.id;
+  const [picked, setActive] = useState<string | null>(null);
+  const active = picked ?? first;
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
+  const ids = tabs.map((t) => t.id).join(" ");
   useEffect(() => {
     const fromHash = () => {
       const h = location.hash.slice(1);
-      if (tabs.some((t) => t.id === h)) setActive(h);
+      if (h && ids.split(" ").includes(h)) setActive(h);
     };
     fromHash();
     addEventListener("hashchange", fromHash);
     return () => removeEventListener("hashchange", fromHash);
-  }, [tabs]);
+  }, [ids]);
 
   const select = (id: string, focus = false) => {
     setActive(id);
-    history.replaceState(null, "", id === tabs[0]?.id ? location.pathname : `#${id}`);
+    history.replaceState(null, "", id === first ? location.pathname : `#${id}`);
     if (focus) refs.current[id]?.focus();
   };
 
@@ -34,7 +37,7 @@ export default function ProfileTabs({ tabs }: { tabs: { id: string; label: strin
 
   return (
     <>
-      <div role="tablist" aria-label="Profil" className="-mx-[var(--margin)] flex gap-6 overflow-x-auto border-b border-line px-[var(--margin)] [scrollbar-width:none]">
+      <div role="tablist" aria-label="Profil" className="mp-tabs">
         {tabs.map((t, i) => {
           const on = t.id === active;
           return (
@@ -67,7 +70,7 @@ export default function ProfileTabs({ tabs }: { tabs: { id: string; label: strin
           aria-labelledby={`tab-${t.id}`}
           hidden={t.id !== active}
           tabIndex={0}
-          className="pt-10 focus-visible:outline-none md:pt-14"
+          className="pt-8 focus-visible:outline-none"
         >
           {t.content}
         </div>

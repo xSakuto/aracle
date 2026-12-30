@@ -1,13 +1,26 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { memo, useCallback, useDeferredValue, useMemo, useRef, useState, type ReactNode } from "react";
 import type { SaveState } from "@/app/dashboard/actions";
-import EmojiPicker from "@/components/dashboard/EmojiPicker";
+import BlockEditor, { type ProjectOption } from "@/components/dashboard/news/BlockEditor";
+import DesignPanel from "@/components/dashboard/news/DesignPanel";
+import { ImageField, insertAt, Panel, pastedImage, RichArea, uploadNewsImage } from "@/components/dashboard/news/fields";
+import WebsitePreview from "@/components/dashboard/news/WebsitePreview";
+import { Check, SaveBar, useSaveForm } from "@/components/dashboard/ui/Form";
+import { FilterTabs } from "@/components/dashboard/ui/ListTools";
+import type { ProjectCards } from "@/components/news/Article";
 import Markdown, { Inline } from "@/components/news/Markdown";
-import { composeMessage, TEMPLATES, TOPICS, topicOf } from "@/data/news";
+import { composeMessage, TEMPLATES, TOPICS, topicOf, asTemplate, type NewsPost } from "@/data/news";
+import { mapTexts, type Article, type Block } from "@/data/news-article";
 import { NEWS_TEMPLATES, templatesFor } from "@/data/news-templates";
 import { convertShortcodes, type CustomEmoji } from "@/lib/emoji";
-import { createBrowserSupabase } from "@/lib/supabase/browser";
+
+// Hunderte Knöpfe und Bilder: lädt erst, wenn jemand die Auswahl öffnet.
+const EmojiPicker = dynamic(() => import("@/components/dashboard/EmojiPicker"), {
+  ssr: false,
+  loading: () => <div role="status" aria-label="Emojis werden geladen" className="dash-skeleton h-72 w-full" />,
+});
 
 export interface NewsFormValues {
   id: string;
@@ -20,24 +33,11 @@ export interface NewsFormValues {
   imageUrl: string;
   published: boolean;
   publishLocal: string;
+  article: Article;
 }
-
-const IMAGE_TYPES = /^image\/(jpeg|png|webp|gif)$/;
-const MAX_IMAGE = 8 * 1024 * 1024;
 
 const MENTIONS = Object.fromEntries(TOPICS.map((t) => [t.key, t.label]));
-
-function Section({ title, help, children }: { title: string; help: string; children: React.ReactNode }) {
-  return (
-    <section className="grid gap-4 border-t border-[#24272c] py-8 first:border-t-0 first:pt-0 lg:grid-cols-[13rem_1fr] lg:gap-8">
-      <div className="lg:pt-1.5">
-        <h2 className="font-sans text-base font-medium tracking-normal">{title}</h2>
-        <p className="dash-help mt-1">{help}</p>
-      </div>
-      <div className="dash-panel flex min-w-0 flex-col gap-4">{children}</div>
-    </section>
-  );
-}
+type Tab = "nachricht" | "artikel" | "gestaltung" | "termin";
 
 export default function NewsForm({
   post,
@@ -45,6 +45,10 @@ export default function NewsForm({
   emojis,
   defaultSignature,
   canEditSignature,
+  projects,
+  author,
+  arts,
+  startTab = "nachricht",
 }: {
   post: NewsFormValues;
   action: (prev: SaveState, form: FormData) => Promise<SaveState>;
@@ -52,39 +56,45 @@ export default function NewsForm({
   defaultSignature: string;
   /** Nur die Leitung darf die Signatur ändern. Der Server erzwingt das ebenfalls. */
   canEditSignature: boolean;
+  projects: ProjectCards;
+  /** Wer in der Vorschau als Autor steht */
+  author: NewsPost["author"];
+  /** Gezeichnete Berge pro Thema, für Beiträge ohne Titelbild */
+  arts: Record<string, ReactNode>;
+  startTab?: Tab;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const { state, pending, dirty, touch, form } = useSaveForm(action);
+  const [tab, setTab] = useState<Tab>(startTab);
+  const [view, setView] = useState<"web" | "discord">("web");
   const [topic, setTopic] = useState(post.topic);
   const [template, setTemplate] = useState(post.template);
   const [title, setTitle] = useState(post.title);
   const [body, setBody] = useState(post.body);
   const [signature, setSignature] = useState(post.signature);
   const [useEmbed, setUseEmbed] = useState(post.useEmbed);
-  const [imageUrl, setImageUrl] = useState(post.imageUrl);
-  const [upload, setUpload] = useState<{ busy: boolean; error?: string }>({ busy: false });
-  const [dragging, setDragging] = useState(false);
+  const [imageUrl, setImageUrlState] = useState(post.imageUrl);
+  const [article, setArticleState] = useState(post.article);
+  const [publishAt, setPublishAt] = useState(post.publishLocal);
+  const [uploads, setUploads] = useState(0);
   const [tplId, setTplId] = useState("");
-  const [dirty, setDirty] = useState(false);
+  const [picker, setPicker] = useState(false);
+  // Zuletzt benutztes Textfeld, dort landen die Emojis
+  const lastField = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
-  const titleRef = useRef<HTMLInputElement>(null);
-  const bodyRef = useRef<HTMLTextAreaElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const lastField = useRef<"title" | "body">("body");
+  const setArticle = useCallback((fn: (a: Article) => Article) => {
+    setArticleState(fn);
+    touch();
+  }, [touch]);
+  const setBlocks = useCallback((fn: (l: Block[]) => Block[]) => setArticle((a) => ({ ...a, blocks: fn(a.blocks) })), [setArticle]);
+  const setImageUrl = useCallback((url: string) => {
+    setImageUrlState(url);
+    touch();
+  }, [touch]);
+  const onBusy = useCallback((n: 1 | -1) => setUploads((u) => u + n), []);
 
-  useEffect(() => {
-    if (state.ok) setDirty(false);
-  }, [state]);
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    addEventListener("beforeunload", warn);
-    return () => removeEventListener("beforeunload", warn);
-  }, [dirty]);
-
-  const touch = () => setDirty(true);
   const t = topicOf(topic);
   const available = templatesFor(topic);
+  const options = useMemo<ProjectOption[]>(() => Object.entries(projects).map(([slug, p]) => ({ slug, title: p.title })), [projects]);
 
   function loadTemplate() {
     const tpl = NEWS_TEMPLATES.find((x) => x.id === tplId);
@@ -96,331 +106,256 @@ export default function NewsForm({
     touch();
   }
 
-  function insert(text: string) {
-    const which = lastField.current;
-    const el = which === "title" ? titleRef.current : bodyRef.current;
-    const value = which === "title" ? title : body;
-    const set = which === "title" ? setTitle : setBody;
-    const start = el?.selectionStart ?? value.length;
-    const end = el?.selectionEnd ?? value.length;
-    set(value.slice(0, start) + text + value.slice(end));
-    touch();
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(start + text.length, start + text.length);
-    });
-  }
+  // Bleibt über alle Tastendrücke dieselbe Funktion, damit die Emoji-Auswahl nicht mitrendert.
+  const insert = useCallback((text: string) => {
+    const el = lastField.current?.isConnected ? lastField.current : document.querySelector<HTMLInputElement>("#title");
+    if (el) insertAt(el, text);
+  }, []);
 
-  async function uploadImage(file: File) {
-    if (!IMAGE_TYPES.test(file.type)) {
-      setUpload({ busy: false, error: "Bitte ein Bild wählen (JPG, PNG, WebP oder GIF)." });
-      return;
-    }
-    if (file.size > MAX_IMAGE) {
-      setUpload({ busy: false, error: "Das Bild ist grösser als 8 MB." });
-      return;
-    }
-    setUpload({ busy: true });
-    try {
-      const ext = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
-      const path = `${new Date().getFullYear()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const supabase = createBrowserSupabase();
-      const { error } = await supabase.storage.from("news").upload(path, file, {
-        cacheControl: "31536000",
-        contentType: file.type,
-        upsert: false,
-      });
-      if (error) throw error;
-      setImageUrl(supabase.storage.from("news").getPublicUrl(path).data.publicUrl);
-      setUpload({ busy: false });
-      touch();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Unbekannter Fehler";
-      setUpload({ busy: false, error: `Hochladen fehlgeschlagen: ${msg}` });
-    }
-  }
+  // Vorschau und Zähler dürfen beim Tippen einen Moment hinterherhinken, das Feld nicht.
+  const lateTitle = useDeferredValue(title);
+  const lateBody = useDeferredValue(body);
+  const lateSignature = useDeferredValue(signature);
+  const lateArticle = useDeferredValue(article);
+  const bodyLength = useMemo(() => convertShortcodes(lateBody, emojis).length, [lateBody, emojis]);
+  const preview = useMemo(() => {
+    const convert = (s: string) => convertShortcodes(s, emojis);
+    return {
+      title: convert(lateTitle),
+      body: convert(lateBody),
+      signature: convert(lateSignature),
+      article: mapTexts(lateArticle, convert),
+      topic,
+      template: asTemplate(template),
+      imageUrl: imageUrl || null,
+      author,
+      // Als Schweizer Datum gelesen genügt für die Vorschau
+      publishedAt: `${publishAt.slice(0, 10) || post.publishLocal.slice(0, 10)}T12:00:00Z`,
+    };
+  }, [lateTitle, lateBody, lateSignature, lateArticle, emojis, topic, template, imageUrl, author, publishAt, post.publishLocal]);
 
-  // Ein Bild in der Zwischenablage (Screenshot, kopiertes Bild) wird hochgeladen. Reiner Text wird normal eingefügt.
-  function onPaste(e: React.ClipboardEvent) {
-    const file = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
-    if (file && !e.clipboardData.getData("text/plain")) {
-      e.preventDefault();
-      void uploadImage(file);
-    }
-  }
+  const tabs = [
+    { key: "nachricht", label: "Nachricht" },
+    { key: "artikel", label: "Artikel", count: article.blocks.length || undefined },
+    { key: "gestaltung", label: "Gestaltung" },
+    { key: "termin", label: "Veröffentlichen" },
+  ] satisfies { key: Tab; label: string; count?: number }[];
 
-  // Vorschau mit denselben Umwandlungen wie beim Speichern
-  const conv = (s: string) => convertShortcodes(s, emojis);
-  const pTitle = conv(title);
-  const pBody = conv(body);
-  const pSig = conv(signature);
+  return (
+    <form
+      {...form}
+      noValidate
+      onFocusCapture={(e) => {
+        const el = e.target as HTMLElement;
+        if (el.matches("[data-rich]")) lastField.current = el as HTMLInputElement;
+      }}
+      className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_25rem]"
+    >
+      <input type="hidden" name="id" value={post.id} />
+      <input type="hidden" name="image_url" value={imageUrl} />
+      <input type="hidden" name="article" value={JSON.stringify(article)} />
+
+      <div className="flex min-w-0 flex-col gap-5">
+        <div className="dash-card">
+          <div className="flex flex-col gap-4 p-5">
+            <div>
+              <label htmlFor="title" className="dash-label">Titel</label>
+              <input
+                id="title"
+                name="title"
+                data-rich
+                maxLength={600}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder=":tools: STATUS-UPDATE: STÖRUNG BEHOBEN"
+                className="dash-input !h-12 !text-[1.0625rem]"
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <div>
+                <label htmlFor="topic" className="dash-label">Thema</label>
+                <select
+                  id="topic"
+                  name="topic"
+                  value={topic}
+                  onChange={(e) => {
+                    setTopic(e.target.value);
+                    setTplId("");
+                  }}
+                  className="dash-input"
+                >
+                  {TOPICS.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="template" className="dash-label">Art</label>
+                <select id="template" name="template" value={template} onChange={(e) => setTemplate(e.target.value)} className="dash-input">
+                  {TEMPLATES.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+                </select>
+              </div>
+              <button type="button" onClick={() => setPicker(!picker)} aria-expanded={picker} className="dash-btn-quiet">
+                {picker ? "Emojis schliessen" : "Emojis"}
+              </button>
+            </div>
+            {picker && (
+              <div>
+                <EmojiPicker emojis={emojis} onInsert={insert} />
+                <p className="dash-help mt-2">Landet dort, wo du zuletzt geschrieben hast. Kürzel wie :tools: werden beim Speichern umgewandelt.</p>
+              </div>
+            )}
+          </div>
+          <div className="border-t border-line px-5"><FilterTabs label="Bereich" options={tabs} value={tab} onChange={setTab} /></div>
+        </div>
+
+        {/* Alle Bereiche bleiben im Formular, sichtbar ist nur einer */}
+        <div hidden={tab !== "nachricht"} className={tab === "nachricht" ? "flex flex-col gap-5" : undefined}>
+          <Panel title="Nachricht" help="Geht so nach Discord">
+            <div>
+              <label htmlFor="tpl" className="dash-label">Vorlage für {t.label}</label>
+              <div className="flex flex-wrap gap-2">
+                <select id="tpl" value={tplId} onChange={(e) => setTplId(e.target.value)} className="dash-input max-w-[22rem] flex-1">
+                  <option value="">Vorlage wählen…</option>
+                  {available.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+                </select>
+                <button type="button" onClick={loadTemplate} disabled={!tplId} className="dash-btn-quiet">Vorlage laden</button>
+              </div>
+              <p className="dash-help mt-1">Setzt Titel und Text. Eckige Klammern sind Platzhalter zum Überschreiben.</p>
+            </div>
+            <div
+              onPaste={(e) => {
+                const file = pastedImage(e);
+                if (!file) return;
+                e.preventDefault();
+                onBusy(1);
+                uploadNewsImage(file)
+                  .then(setImageUrl)
+                  .catch((err: Error) => window.alert(err.message))
+                  .finally(() => onBusy(-1));
+              }}
+            >
+              <RichArea
+                id="body"
+                name="body"
+                label="Text"
+                rows={12}
+                max={8000}
+                value={body}
+                onChange={setBody}
+                placeholder="Geschätzte User, …"
+                count={
+                  <p className="dash-help mt-1 flex flex-wrap justify-between gap-x-4">
+                    <span>Die Überschrift mit Rollen-Ping setzt der Bot selbst.</span>
+                    <span className={`nums ${bodyLength > 4000 ? "text-danger" : ""}`}>{bodyLength} / 4000</span>
+                  </p>
+                }
+              />
+            </div>
+            <ImageField label="Bild" value={imageUrl} onChange={setImageUrl} onBusy={onBusy} help="Für Discord. Auf der Webseite dient es als Titelbild, solange du dort kein eigenes setzt. Höchstens 8 MB." />
+          </Panel>
+          <Panel title="Signatur und Format">
+            <div>
+              <label htmlFor="signature" className="dash-label">Signatur</label>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  id="signature"
+                  name="signature"
+                  data-rich={canEditSignature || undefined}
+                  maxLength={160}
+                  value={signature}
+                  readOnly={!canEditSignature}
+                  onChange={(e) => setSignature(e.target.value)}
+                  placeholder="Leer lassen für keine Signatur"
+                  className={`dash-input max-w-[18rem] flex-1 ${canEditSignature ? "" : "cursor-not-allowed opacity-70"}`}
+                />
+                {canEditSignature && (
+                  <button type="button" onClick={() => { setSignature(defaultSignature); touch(); }} className="dash-btn-quiet">Standard</button>
+                )}
+              </div>
+              <p className="dash-help mt-1">
+                {canEditSignature
+                  ? "Standard bist du: Joel als Sakuto mit 🪽, alle anderen mit 🔥. Nur du darfst die Signatur ändern."
+                  : "Deine Signatur wird automatisch gesetzt und kann nur von der Leitung geändert werden."}
+              </p>
+            </div>
+            <Check name="use_embed" checked={useEmbed} onChange={(e) => setUseEmbed(e.target.checked)}>
+              Als Embed senden
+              <span className="dash-help mt-0.5 block">Standard ist eine normale Nachricht. Ein Embed hat einen farbigen Rand und eigene Darstellung.</span>
+            </Check>
+          </Panel>
+        </div>
+
+        <div hidden={tab !== "artikel"}>
+          <BlockEditor blocks={article.blocks} setBlocks={setBlocks} message={body} projects={options} onBusy={onBusy} />
+        </div>
+
+        <div hidden={tab !== "gestaltung"}>
+          <DesignPanel article={article} setArticle={setArticle} fallbackCover={imageUrl} topicAccent={t.accent} topicLabel={t.label} onBusy={onBusy} />
+        </div>
+
+        <div hidden={tab !== "termin"}>
+          <Panel title="Veröffentlichen">
+            <Check name="published" defaultChecked={post.published}>
+              Veröffentlichen
+              <span className="dash-help mt-0.5 block">Ohne Häkchen bleibt der Beitrag ein Entwurf, den nur das Team sieht.</span>
+            </Check>
+            <div className="max-w-[16rem]">
+              <label htmlFor="publish_at" className="dash-label">Zeitpunkt</label>
+              <input id="publish_at" name="publish_at" type="datetime-local" value={publishAt} onChange={(e) => setPublishAt(e.target.value)} className="dash-input nums" />
+            </div>
+            <p className="dash-help max-w-[34rem]">
+              Schweizer Zeit. Liegt er in der Zukunft, ist der Beitrag geplant. Der Bot prüft jede Minute und postet danach
+              in Discord, meist innerhalb von 1 bis 2 Minuten. Sofort geht es mit <code>/newssync</code> in Discord.
+            </p>
+          </Panel>
+        </div>
+
+        <SaveBar state={state} pending={pending} dirty={dirty} disabled={uploads > 0} label={uploads > 0 ? "Bild lädt…" : "Speichern"} />
+      </div>
+
+      <aside aria-label="Vorschau" className="min-w-0 xl:sticky xl:top-6">
+        <div className="mb-3"><FilterTabs label="Vorschau wählen" options={[{ key: "web", label: "Webseite" }, { key: "discord", label: "Discord" }]} value={view} onChange={setView} /></div>
+        {view === "web" ? (
+          <WebsitePreview post={preview} projects={projects} art={arts[topic]} />
+        ) : (
+          <Preview topic={topic} title={lateTitle} body={lateBody} signature={lateSignature} imageUrl={imageUrl} useEmbed={useEmbed} emojis={emojis} />
+        )}
+      </aside>
+    </form>
+  );
+}
+
+// Genau die Nachricht, die der Bot postet, mit denselben Umwandlungen wie beim Speichern.
+const Preview = memo(function Preview({
+  topic,
+  title,
+  body,
+  signature,
+  imageUrl,
+  useEmbed,
+  emojis,
+}: {
+  topic: string;
+  title: string;
+  body: string;
+  signature: string;
+  imageUrl: string;
+  useEmbed: boolean;
+  emojis: CustomEmoji[];
+}) {
+  const t = topicOf(topic);
+  const pTitle = convertShortcodes(title, emojis);
+  const pBody = convertShortcodes(body, emojis);
+  const pSig = convertShortcodes(signature, emojis);
   const message = composeMessage({ topic, title: pTitle, body: pBody, signature: pSig });
   const parts = Math.max(1, Math.ceil(message.length / 1900));
 
   return (
-    <form action={formAction} onChange={touch} onPaste={onPaste} className="grid gap-10 xl:grid-cols-[1fr_24rem]">
-      <input type="hidden" name="id" value={post.id} />
-      <input type="hidden" name="image_url" value={imageUrl} />
-
-      <div className="min-w-0">
-        <Section title="Thema und Vorlage" help="Das Thema bestimmt Farbe und welche Discord-Rolle gepingt wird.">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="topic" className="dash-label">Thema</label>
-              <select
-                id="topic"
-                name="topic"
-                value={topic}
-                onChange={(e) => {
-                  setTopic(e.target.value);
-                  setTplId("");
-                }}
-                className="dash-input"
-              >
-                {TOPICS.map((x) => (
-                  <option key={x.key} value={x.key}>{x.label}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="template" className="dash-label">Art</label>
-              <select id="template" name="template" value={template} onChange={(e) => setTemplate(e.target.value)} className="dash-input">
-                {TEMPLATES.map((x) => (
-                  <option key={x.key} value={x.key}>{x.label}</option>
-                ))}
-              </select>
-              <p className="dash-help mt-1">Erscheint als Beschriftung auf der Webseite.</p>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="tpl" className="dash-label">Vorlage für {t.label}</label>
-            <div className="flex flex-wrap gap-2">
-              <select id="tpl" value={tplId} onChange={(e) => setTplId(e.target.value)} className="dash-input max-w-[22rem] flex-1">
-                <option value="">Vorlage wählen…</option>
-                {available.map((x) => (
-                  <option key={x.id} value={x.id}>{x.label}</option>
-                ))}
-              </select>
-              <button type="button" onClick={loadTemplate} disabled={!tplId} className="dash-btn-quiet">
-                Vorlage laden
-              </button>
-            </div>
-            <p className="dash-help mt-1">Setzt Titel und Text. Eckige Klammern sind Platzhalter zum Überschreiben.</p>
-          </div>
-        </Section>
-
-        <Section title="Nachricht" help="So wie du sie in Discord schreiben würdest. Die Überschrift mit Rollen-Ping setzt der Bot selbst.">
-          <div>
-            <label htmlFor="title" className="dash-label">Titel</label>
-            <input
-              id="title"
-              name="title"
-              ref={titleRef}
-              required
-              minLength={3}
-              maxLength={600}
-              value={title}
-              onFocus={() => (lastField.current = "title")}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder=":tools: STATUS-UPDATE: STÖRUNG BEHOBEN"
-              className="dash-input"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="body" className="dash-label">Text</label>
-            <textarea
-              id="body"
-              name="body"
-              ref={bodyRef}
-              rows={14}
-              maxLength={8000}
-              value={body}
-              onFocus={() => (lastField.current = "body")}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="Geschätzte User, …"
-              className="dash-input font-mono text-[0.8125rem]"
-            />
-            <p className="dash-help mt-1 flex flex-wrap justify-between gap-x-4">
-              <span>**fett**, *kursiv*, `code`, ```ini für Blöcke, - für Listen, [Text](https://link)</span>
-              <span className="nums">{pBody.length} / 4000</span>
-            </p>
-          </div>
-
-          <div>
-            <p className="dash-label">Emojis</p>
-            <EmojiPicker emojis={emojis} onInsert={insert} />
-            <p className="dash-help mt-1">
-              Klick fügt das Emoji an der Cursorposition ein (Titel oder Text, je nachdem wo du zuletzt warst). Kürzel
-              wie :tools: oder :LUNK: werden beim Speichern automatisch umgewandelt.
-            </p>
-          </div>
-        </Section>
-
-        <Section title="Bild" help="Erscheint auf der Webseite und in Discord. Max. 8 MB.">
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragging(false);
-              const file = e.dataTransfer.files[0];
-              if (file) void uploadImage(file);
-            }}
-            className={`rounded-[10px] border border-dashed p-4 transition-colors ${
-              dragging ? "border-aqua bg-[#16222a]" : "border-[#2e3238]"
-            }`}
-          >
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              className="sr-only"
-              aria-label="Bild auswählen"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void uploadImage(file);
-                e.target.value = "";
-              }}
-            />
-            {imageUrl ? (
-              <div className="flex flex-wrap items-start gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imageUrl} alt="" className="max-h-40 max-w-full rounded-[8px] object-contain" />
-                <div className="flex flex-col items-start gap-2">
-                  <button type="button" onClick={() => fileRef.current?.click()} disabled={upload.busy} className="dash-btn-quiet">
-                    {upload.busy ? "Lädt hoch…" : "Anderes Bild wählen"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImageUrl("");
-                      touch();
-                    }}
-                    className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
-                  >
-                    Bild entfernen
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-muted">
-                {upload.busy ? (
-                  "Lädt hoch…"
-                ) : (
-                  <>
-                    Bild mit <kbd className="rounded-[4px] bg-[#24272c] px-1.5 py-0.5 text-xs text-ink">Strg + V</kbd> einfügen,
-                    hierher ziehen oder{" "}
-                    <button type="button" onClick={() => fileRef.current?.click()} className="text-ink underline underline-offset-4">
-                      auswählen
-                    </button>
-                    .
-                  </>
-                )}
-              </p>
-            )}
-          </div>
-          {upload.error && <p role="alert" className="text-sm text-danger">{upload.error}</p>}
-          <div>
-            <label htmlFor="image_link" className="dash-label">Oder Bild-Link</label>
-            <input
-              id="image_link"
-              type="url"
-              inputMode="url"
-              spellCheck={false}
-              autoComplete="off"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://"
-              className="dash-input"
-            />
-          </div>
-        </Section>
-
-        <Section title="Signatur und Format" help="Die Signatur kommt automatisch unter die Nachricht.">
-          <div>
-            <label htmlFor="signature" className="dash-label">Signatur</label>
-            <div className="flex flex-wrap gap-2">
-              <input
-                id="signature"
-                name="signature"
-                maxLength={160}
-                value={signature}
-                readOnly={!canEditSignature}
-                onChange={(e) => setSignature(e.target.value)}
-                placeholder="Leer lassen für keine Signatur"
-                className={`dash-input max-w-[18rem] flex-1 ${canEditSignature ? "" : "cursor-not-allowed opacity-70"}`}
-              />
-              {canEditSignature && (
-                <button type="button" onClick={() => { setSignature(defaultSignature); touch(); }} className="dash-btn-quiet">
-                  Standard
-                </button>
-              )}
-            </div>
-            <p className="dash-help mt-1">
-              {canEditSignature
-                ? "Standard bist du: Joel als Sakuto mit 🪽, alle anderen mit 🔥. Nur du darfst die Signatur ändern."
-                : "Deine Signatur wird automatisch gesetzt und kann nur von der Leitung geändert werden."}
-            </p>
-          </div>
-
-          <label className="flex min-h-10 cursor-pointer items-start gap-3 text-sm">
-            <input
-              type="checkbox"
-              name="use_embed"
-              checked={useEmbed}
-              onChange={(e) => setUseEmbed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[var(--color-aqua)]"
-            />
-            <span>
-              Als Embed senden
-              <span className="dash-help mt-0.5 block">Standard ist eine normale Nachricht. Ein Embed hat einen farbigen Rand und eigene Darstellung.</span>
-            </span>
-          </label>
-        </Section>
-
-        <Section title="Veröffentlichung" help="Entwurf bleibt privat. Mit Zeitpunkt in der Zukunft wird der Beitrag geplant.">
-          <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" name="published" defaultChecked={post.published} className="h-4 w-4 accent-[var(--color-aqua)]" />
-            Veröffentlichen
-          </label>
-          <div className="max-w-[16rem]">
-            <label htmlFor="publish_at" className="dash-label">Zeitpunkt</label>
-            <input id="publish_at" name="publish_at" type="datetime-local" required defaultValue={post.publishLocal} className="dash-input nums" />
-            <p className="dash-help mt-1">
-              Schweizer Zeit. Der Bot prüft jede Minute und postet danach in Discord, meist innerhalb von 1 bis 2 Minuten.
-              Sofort geht es mit <code>/newssync</code> in Discord.
-            </p>
-          </div>
-        </Section>
-
-        <div className="sticky bottom-0 -mx-1 flex flex-wrap items-center justify-end gap-4 bg-bg px-1 py-4">
-          <p aria-live="polite" className="text-sm">
-            {state.error ? (
-              <span className="text-danger">{state.error}</span>
-            ) : pending ? (
-              <span className="text-muted">Speichert…</span>
-            ) : dirty ? (
-              <span className="text-muted">Ungespeicherte Änderungen</span>
-            ) : state.ok ? (
-              <span className="text-muted">Gespeichert</span>
-            ) : null}
-          </p>
-          <button type="submit" disabled={pending} className="dash-btn">Speichern</button>
-        </div>
-      </div>
-
-      {/* Vorschau: genau die Nachricht, die der Bot postet */}
-      <aside aria-label="Vorschau in Discord" className="min-w-0 xl:sticky xl:top-8 xl:self-start">
+      <div>
         <p className="dash-help mb-3 flex justify-between gap-4">
-          <span>Vorschau in Discord</span>
+          <span>So postet es der Bot</span>
           <span className="nums">{message.length} Zeichen{parts > 1 ? `, ca. ${parts} Nachrichten` : ""}</span>
         </p>
-        <div className="max-h-[75svh] overflow-y-auto rounded-[10px] bg-[#313338] p-4 text-[0.9375rem] leading-[1.4] text-[#dbdee1]">
+        <div className="max-h-[75svh] overflow-y-auto rounded-[var(--radius)] bg-[#313338] p-4 text-[0.9375rem] leading-[1.4] text-[#dbdee1]">
           {useEmbed ? (
             <>
               <p className="mb-2">
@@ -458,7 +393,6 @@ export default function NewsForm({
         {parts > 1 && !useEmbed && (
           <p className="dash-help mt-2">Lange Beiträge verteilt der Bot sauber auf mehrere Nachrichten, Code-Blöcke bleiben intakt.</p>
         )}
-      </aside>
-    </form>
+      </div>
   );
-}
+});

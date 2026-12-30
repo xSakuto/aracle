@@ -14,7 +14,7 @@ export default function PeopleIndex({ members, titles }: { members: TeamMember[]
         <li key={m.id} className="duo-host flex flex-col">
           <Link href={`/team/${m.slug}`} className="group relative block overflow-hidden rounded-[var(--radius)]">
             <DuoPortrait name={m.name} photo={m.photo} accent={m.accent} sizes="(min-width: 1024px) 24vw, (min-width: 640px) 45vw, 90vw" />
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0b1115]/95 via-[#0b1115]/55 to-transparent" />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-bg/95 via-bg/55 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-5">
               <p className="font-[family-name:var(--font-display)] text-[clamp(1.5rem,1.1rem+1vw,2.125rem)] font-bold leading-[1] tracking-[-0.03em] transition-colors group-hover:text-aqua">
                 {m.name}

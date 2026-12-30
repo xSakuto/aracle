@@ -1,5 +1,6 @@
 "use server";
 
+import { mailto as mailtoLink } from "@/data/company";
 import { headers } from "next/headers";
 import { APPLY_ROLES, roleLabel } from "@/data/apply";
 import { supabaseConfigured } from "@/lib/supabase/config";
@@ -105,6 +106,6 @@ export async function applyTeam(_prev: JoinState, form: FormData): Promise<JoinS
   }
 
   if (stored || mailed) return { status: "sent", name: v.name.split(" ")[0] };
-  const mailto = `mailto:info@aracle.ch?subject=${encodeURIComponent(`Bewerbung ${roleLabel(v.role)}: ${v.name}`)}&body=${encodeURIComponent(body(v))}`;
+  const mailto = mailtoLink(`Bewerbung ${roleLabel(v.role)}: ${v.name}`, body(v));
   return { status: "unavailable", mailto, values: v };
 }

@@ -1,3 +1,4 @@
+import { COMPANY } from "@/data/company";
 import { createHash, createHmac } from "node:crypto";
 import { GAMESTATUS_URL, type Service } from "@/data/status";
 
@@ -9,7 +10,7 @@ export interface CheckResult {
 }
 
 const TIMEOUT = 10_000;
-const UA = "AracleStatus/1.0 (+https://aracle.ch/status)";
+const UA = `AracleStatus/1.0 (+${COMPANY.url}/status)`;
 
 async function timed<T>(fn: () => Promise<T>) {
   const t0 = performance.now();

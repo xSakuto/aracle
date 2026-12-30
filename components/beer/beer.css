@@ -1,0 +1,25 @@
+/* BEER: The Rusty Mug. Dunkles Holz, Bierdeckel, warmes Licht. */
+.beer-page { --color-bg: #150c06; --color-surface: #22150b; --color-raised: #2e1d10; --color-line: rgb(255 226 178 / 0.16); --color-ink: #fbf1e0; --color-muted: #bda88c; background: var(--color-bg); color: var(--color-ink); }
+.beer-room { background: radial-gradient(ellipse 50% 46% at 72% 46%, rgb(224 148 58 / 0.18), transparent 100%); }
+
+.tap { padding: clamp(1.25rem, 3vw, 2.5rem); border-radius: 10px; background: #22150b; box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 226 178 / 0.1) inset; }
+.tap-range { display: block; width: min(100%, 20rem); height: 2.75rem; margin: 0.25rem auto 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: grab; }
+.tap-range:active { cursor: grabbing; }
+.tap-range::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(to right, #7a4a1e, #e0943a 55%, #fbeccb 56%); }
+.tap-range::-moz-range-track { height: 6px; border-radius: 9px; background: linear-gradient(to right, #7a4a1e, #e0943a 55%, #fbeccb 56%); }
+.tap-range::-webkit-slider-thumb { -webkit-appearance: none; width: 2.25rem; height: 2.25rem; margin-top: calc(3px - 1.125rem); border-radius: 999px; border: 4px solid #fbeccb; background: #b8640f; transition: transform 160ms var(--ease-out); }
+.tap-range::-moz-range-thumb { width: 1.8rem; height: 1.8rem; border-radius: 999px; border: 4px solid #fbeccb; background: #b8640f; }
+.tap-range:hover::-webkit-slider-thumb { transform: scale(1.08); }
+.tap-range:focus-visible { outline: 2px solid var(--color-aqua); outline-offset: 4px; border-radius: 6px; }
+.tap-range:disabled { opacity: 0.35; cursor: default; }
+
+/* Bierdeckel */
+.mats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.mat { aspect-ratio: 1; border-radius: 999px; display: grid; place-content: center; text-align: center; padding: 12%; color: #3a1f0a; transform: rotate(var(--r)); transition: transform 500ms var(--ease-out);
+  background: radial-gradient(circle, transparent 60%, rgb(120 62 18 / 0.85) 60.6%, rgb(120 62 18 / 0.85) 62.4%, transparent 63%), radial-gradient(circle at 34% 28%, #f7e3bb, #e6c48c 70%);
+  box-shadow: 0 24px 40px -18px rgb(0 0 0 / 0.75), 0 3px 0 #b98b50; }
+.mat:hover { transform: rotate(calc(var(--r) * -0.6)) translateY(-6px); }
+.mat h3 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.25rem, 0.8rem + 1.5vw, 2.125rem); letter-spacing: -0.04em; line-height: 1; }
+.mat p { margin-top: 0.4rem; font-size: clamp(0.8125rem, 0.7rem + 0.3vw, 1rem); line-height: 1.25; }
+@media (min-width: 900px) { .mats { grid-template-columns: repeat(4, 1fr); gap: clamp(1rem, 2.4vw, 2.5rem); } }
+@media (prefers-reduced-motion: reduce) { .mat, .tap-range::-webkit-slider-thumb { transition: none; } }

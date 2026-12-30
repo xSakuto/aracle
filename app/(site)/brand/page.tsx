@@ -1,3 +1,4 @@
+import { COMPANY, mailto } from "@/data/company";
 import Link from "next/link";
 import PillarMark from "@/components/alpine/PillarMark";
 import Ridge from "@/components/alpine/Ridge";
@@ -33,32 +34,31 @@ type Swatch = { name: string; hex: string; token?: string; use: string; ink?: "d
 const colorGroups: { title: string; text: string; swatches: Swatch[] }[] = [
   {
     title: "Grundfarben",
-    text: "Nachtschiefer trägt jede Seite. Gletscherblau vom Klöntalersee ist der einzige laute Ton.",
+    text: "Nacht trägt jede Seite, Firn steht darauf. Mehr braucht Aracle nicht, Farbe bringen die Projekte mit.",
     swatches: [
-      { name: "Nachtschiefer", hex: "#0B1115", token: "--color-bg", use: "Hintergrund jeder Seite" },
-      { name: "Gletscherblau", hex: "#8FD6D3", token: "--color-aqua", use: "Hauptaktion, aktive Zustände, Kicker", ink: "dark" },
-      { name: "Firn", hex: "#EEF3F3", token: "--color-ink", use: "Text und Linienzeichnungen", ink: "dark" },
+      { name: "Nacht", hex: "#0D0D0E", token: "--color-bg", use: "Hintergrund jeder Seite" },
+      { name: "Firn", hex: "#F3F1EC", token: "--color-ink", use: "Text, Hauptaktion, aktive Zustände, Linienzeichnungen", ink: "dark" },
+      { name: "Fels", hex: "#A3A19C", token: "--color-muted", use: "Sekundärtext, Beschriftungen", ink: "dark" },
     ],
   },
   {
     title: "Akzente",
-    text: "Sparsam. Alpenglühen markiert, was nicht im Normalbetrieb ist. Rot gehört nur dem Kreuz.",
+    text: "Sparsam. Nebel markiert, was nicht im Normalbetrieb ist. Rot gehört nur dem Kreuz.",
     swatches: [
-      { name: "Alpenglühen", hex: "#F2A98F", token: "--color-glow", use: "Status ausser «Aktiv», Highside", ink: "dark" },
+      { name: "Nebel", hex: "#C4C0B7", token: "--color-glow", use: "Status ausser «Aktiv»", ink: "dark" },
       { name: "Schweizer Rot", hex: "#DA291C", token: "--color-swiss", use: "Nur das Schweizer Kreuz" },
       { name: "Hinweis", hex: "#FF8A7A", token: "--color-danger", use: "Fehler in Formularen", ink: "dark" },
     ],
   },
   {
     title: "Flächen und Linien",
-    text: "Stufen desselben Schiefers. Tiefe entsteht über Helligkeit, nicht über Schatten.",
+    text: "Stufen derselben Nacht. Tiefe entsteht über Helligkeit, nicht über Schatten.",
     swatches: [
-      { name: "Feld", hex: "#0F171B", token: "--color-field", use: "Eingabefelder, tiefe Flächen" },
-      { name: "Fläche", hex: "#121A1F", token: "--color-surface", use: "Kacheln, Platzhalter" },
-      { name: "Erhöht", hex: "#1B252B", token: "--color-raised", use: "Felder, erhöhte Flächen" },
-      { name: "Linie", hex: "#26323A", token: "--color-line", use: "Haarlinien, Raster" },
-      { name: "Gedämpft", hex: "#9AA8AD", token: "--color-muted", use: "Sekundärtext, Beschriftungen", ink: "dark" },
-      { name: "Akzent-Tinte", hex: "#0B1418", token: "--color-accent-ink", use: "Text auf Gletscherblau" },
+      { name: "Feld", hex: "#121213", token: "--color-field", use: "Eingabefelder, tiefe Flächen" },
+      { name: "Fläche", hex: "#161617", token: "--color-surface", use: "Kacheln, Platzhalter" },
+      { name: "Erhöht", hex: "#212122", token: "--color-raised", use: "Felder, erhöhte Flächen" },
+      { name: "Linie", hex: "#2E2E2F", token: "--color-line", use: "Haarlinien, Raster" },
+      { name: "Akzent-Tinte", hex: "#0D0D0E", token: "--color-accent-ink", use: "Text auf hellen Knöpfen" },
     ],
   },
   {
@@ -117,7 +117,7 @@ const misuse = [
   { label: "So", ok: true, style: {} },
   { label: "Nicht verzerren", ok: false, style: { transform: "scaleX(1.35)" } },
   { label: "Nicht drehen", ok: false, style: { transform: "rotate(-8deg)" } },
-  { label: "Keine Effekte", ok: false, style: { filter: "drop-shadow(0 0 10px #8fd6d3) drop-shadow(0 0 2px #8fd6d3)" } },
+  { label: "Keine Effekte", ok: false, style: { filter: "drop-shadow(0 0 10px #f3f1ec) drop-shadow(0 0 2px #f3f1ec)" } },
   { label: "Nicht auf hellem Grund", ok: false, style: {}, light: true },
   { label: "Nicht umfärben", ok: false, style: { filter: "sepia(1) saturate(4) hue-rotate(-30deg)" } },
 ];
@@ -165,7 +165,7 @@ export default function BrandPage() {
                 Wie Aracle aussieht, klingt und sich bewegt. Für alle, die mit der Marke
                 arbeiten, und für alle, die wissen wollen, warum die Seite so aussieht.
               </p>
-              <p className="small mt-4 text-muted">Stand Oktober 2026</p>
+              <p className="small mt-4 text-muted">Stand Dezember 2026</p>
             </div>
           </div>
         </div>
@@ -187,7 +187,7 @@ export default function BrandPage() {
             <Head
               id="identitaet"
               title="Swiss precision meets creative technology."
-              lead="Aracle ist ein Creative & Technology Studio aus Glarus. Wir entwickeln eigene Produkte und Marken, produzieren Content und betreiben die Infrastruktur dahinter."
+              lead="Aracle kommt aus Glarus und verbindet Kreation mit Technik. Wir setzen Ideen für andere um, entwickeln eigene Produkte und Marken, produzieren Content und betreiben die Infrastruktur dahinter."
             />
 
             <div className="mt-12 grid gap-8 md:grid-cols-9">
@@ -328,7 +328,7 @@ export default function BrandPage() {
 
           {/* ---------- Farben ---------- */}
           <section id="farben" aria-labelledby="farben-title" className="scroll-mt-24">
-            <Head id="farben" title="Colors." lead="Die Farben kommen aus dem Glarnerland: Schiefer, Gletscherwasser, Firn und das Licht am Abend. Alle Werte sind Tokens in der Website." />
+            <Head id="farben" title="Colors." lead="Die Farben kommen aus dem Glarnerland: die Nacht, der Fels und der Firn, das warme Weiss vom alten Schnee. Alle Werte sind Tokens in der Website." />
             {colorGroups.map((g) => (
               <div key={g.title}>
                 <Sub>{g.title}</Sub>
@@ -337,8 +337,8 @@ export default function BrandPage() {
                   {g.swatches.map((c) => (
                     <li key={c.name}>
                       <div
-                        className="flex h-28 items-end rounded-[var(--radius)] p-4 shadow-[inset_0_0_0_1px_rgb(238_243_243/0.08)]"
-                        style={{ background: c.hex, color: c.ink === "dark" ? "#0b1418" : "#eef3f3" }}
+                        className="flex h-28 items-end rounded-[var(--radius)] p-4 shadow-[inset_0_0_0_1px_rgb(243_241_236/0.08)]"
+                        style={{ background: c.hex, color: c.ink === "dark" ? "#0d0d0e" : "#f3f1ec" }}
                       >
                         <span className="font-medium">{c.name}</span>
                       </div>
@@ -357,9 +357,9 @@ export default function BrandPage() {
             <div className="mt-6 overflow-hidden rounded-[var(--radius)] border border-line bg-bg">
               <div className="grid gap-8 p-6 md:grid-cols-9 md:p-10">
                 <div className="md:col-span-5">
-                  <p className="kicker text-aqua">Kicker in Gletscherblau</p>
+                  <p className="kicker text-aqua">Kicker in Firn</p>
                   <p className="head mt-3">Titel in Firn.</p>
-                  <p className="mt-3 text-muted">Sekundärtext in Gedämpft, auf Nachtschiefer.</p>
+                  <p className="mt-3 text-muted">Sekundärtext in Fels, auf Nacht.</p>
                   <div className="mt-6 flex flex-wrap gap-3">
                     <span className="btn">Hauptaktion</span>
                     <span className="btn-quiet">Nebenaktion</span>
@@ -387,7 +387,7 @@ export default function BrandPage() {
                 <p className="small text-muted">Titel und grosse Zahlen</p>
                 <p className="mt-6 font-[family-name:var(--font-display)] text-[clamp(4rem,2rem+5vw,7rem)] font-bold leading-[0.9] tracking-[-0.04em]">Aa</p>
                 <p className="mt-6 font-[family-name:var(--font-display)] text-[1.5rem] font-bold tracking-[-0.02em]">Satoshi</p>
-                <p className="small mt-1 text-muted">Schnitte 400, 500, 700, 900 · über Fontshare</p>
+                <p className="small mt-1 text-muted">Schnitte 400, 500, 700, 900 · Indian Type Foundry</p>
               </div>
               <div className="tile p-6 md:p-8">
                 <p className="small text-muted">Text, Bedienung, Beschriftung</p>
@@ -441,8 +441,8 @@ export default function BrandPage() {
               </div>
               <ul className="border-b border-line md:col-span-4">
                 <li className="border-t border-line py-3 text-[0.9375rem]">12 Spalten ab Tablet, 4 auf dem Handy.</li>
-                <li className="border-t border-line py-3 text-[0.9375rem]">Linien sind 1 px stark und in Linie (#26323A) gehalten.</li>
-                <li className="border-t border-line py-3 text-[0.9375rem]">Ein Segment in Gletscherblau auf einer Linie heisst: hier bist du.</li>
+                <li className="border-t border-line py-3 text-[0.9375rem]">Linien sind 1 px stark und in Linie (#2E2E2F) gehalten.</li>
+                <li className="border-t border-line py-3 text-[0.9375rem]">Ein helles Segment auf einer Linie heisst: hier bist du.</li>
               </ul>
             </div>
 
@@ -508,8 +508,8 @@ export default function BrandPage() {
                 <Link href="/history" className="link-under inline-flex min-h-11 items-center font-medium">The Aracle Journey</Link>
               </div>
               <ul className="border-b border-line md:col-span-4">
-                <li className="border-t border-line py-3 text-[0.9375rem]">Ein Gletscherblau-Button pro Bereich, für die eine Hauptaktion.</li>
-                <li className="border-t border-line py-3 text-[0.9375rem]">Textlinks in Gletscherblau unterstreichen sich beim Überfahren.</li>
+                <li className="border-t border-line py-3 text-[0.9375rem]">Ein heller Button pro Bereich, für die eine Hauptaktion.</li>
+                <li className="border-t border-line py-3 text-[0.9375rem]">Textlinks haben eine feine Linie, die beim Überfahren kräftiger wird.</li>
                 <li className="border-t border-line py-3 text-[0.9375rem]">Jedes Bedienelement hat Hover, Fokus und Druck.</li>
               </ul>
             </div>
@@ -569,7 +569,7 @@ export default function BrandPage() {
             </ul>
             <p className="small mt-6 max-w-[60ch] text-muted">
               Vektordateien (AI, SVG) für Druck und grosse Formate gibt es auf Anfrage:{" "}
-              <a href="mailto:info@aracle.ch" className="link-under">info@aracle.ch</a>
+              <a href={mailto()} className="link-under">{COMPANY.email}</a>
             </p>
           </section>
         </div>

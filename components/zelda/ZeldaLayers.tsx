@@ -59,7 +59,7 @@ export default function ZeldaLayers() {
       `}</style>
       <div ref={zelda} className="absolute bottom-0 right-[-6%] h-[62%] md:right-[4%] md:h-[88%]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/zelda/zelda-duo.png" alt="" width={790} height={1058} className="bg-transparent h-full w-auto max-w-none object-contain opacity-90 drop-shadow-[0_0_40px_rgb(143_214_211/0.25)]" />
+        <img src="/images/zelda/zelda-duo.png" alt="" width={790} height={1058} className="bg-transparent h-full w-auto max-w-none object-contain opacity-90 drop-shadow-[0_0_40px_color-mix(in_srgb,var(--color-aqua)_25%,transparent)]" />
       </div>
       <div ref={navi} className="absolute left-0 top-0 will-change-transform" style={{ transform: "translate3d(58vw, 22vh, 0)" }}>
         <div className="navi-bob">

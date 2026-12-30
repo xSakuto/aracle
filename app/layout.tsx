@@ -1,3 +1,4 @@
+import { COMPANY } from "@/data/company";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Motion from "@/components/Motion";
@@ -7,25 +8,25 @@ import { SITE_URL } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Aracle · Creative & Technology Studio aus Glarus",
+    default: `${COMPANY.brand} · ${COMPANY.tagline}`,
     template: "%s · Aracle",
   },
   description:
-    "Aracle ist ein Studio aus Glarus für Marken, Content und Server: Highside, Sakuto, Swizzly, Zelda DE, AracleSMP und Hosting auf eigener Hardware.",
+    "Du hast ein Anliegen, wir schauen, was möglich ist: Website, Branding, Video und Hosting aus Glarus. Dazu eigene Projekte wie Highside, Beer Game, Sakuto und Aracle Cloud.",
   applicationName: "Aracle",
-  authors: [{ name: "Joel-Sananda Nef", url: SITE_URL }],
+  authors: [{ name: COMPANY.owner, url: SITE_URL }],
   creator: "Aracle",
-  publisher: "J. Nef | Aracle",
-  keywords: ["Aracle", "Glarus", "Creative Studio", "Webdesign Glarus", "Hosting Schweiz", "Content Creation", "Highside", "Swizzly", "Sakuto", "AracleSMP", "Zelda DE"],
+  publisher: COMPANY.legalName,
+  keywords: ["Aracle", "Glarus", "Webdesign Glarus", "Hosting Schweiz", "Content Creation", "Highside", "Swizzly", "Sakuto", "AracleSMP", "Zelda DE"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "de_CH",
     url: SITE_URL,
     siteName: "Aracle",
-    images: [{ url: "/og/aracle.jpg", width: 1200, height: 630, alt: "Aracle, Creative & Technology Studio aus Glarus" }],
+    images: [{ url: "/og/aracle.jpg", width: 1200, height: 630, alt: `${COMPANY.brand}, ${COMPANY.tagline}` }],
   },
-  twitter: { card: "summary_large_image", site: "@AracleCH" },
+  twitter: { card: "summary_large_image", site: COMPANY.x.handle },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   formatDetection: { telephone: false },
 };
@@ -38,14 +39,14 @@ const orgJsonLd = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#org`,
       name: "Aracle",
-      legalName: "J. Nef | Aracle",
+      legalName: COMPANY.legalName,
       url: SITE_URL,
       logo: `${SITE_URL}/Brand_assets/logo/aracle-mark-white.png`,
-      email: "info@aracle.ch",
-      foundingDate: "2017",
-      founder: { "@type": "Person", name: "Joel-Sananda Nef" },
-      address: { "@type": "PostalAddress", addressLocality: "Glarus", postalCode: "8750", addressRegion: "GL", addressCountry: "CH" },
-      sameAs: ["https://www.instagram.com/aracle.ch/", "https://x.com/AracleCH", "https://discord.gg/BgpKdzBYtD"],
+      email: COMPANY.email,
+      foundingDate: COMPANY.founded,
+      founder: { "@type": "Person", name: COMPANY.owner },
+      address: { "@type": "PostalAddress", addressLocality: COMPANY.city, postalCode: COMPANY.zip, addressRegion: COMPANY.region, addressCountry: COMPANY.countryCode },
+      sameAs: [COMPANY.instagram.url, COMPANY.x.url, COMPANY.discord],
     },
     {
       "@type": "WebSite",
@@ -59,7 +60,7 @@ const orgJsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1115",
+  themeColor: "#0d0d0e",
   colorScheme: "dark",
 };
 
@@ -71,10 +72,7 @@ export default function RootLayout({
   return (
     <html lang="de-CH" className="[color-scheme:dark]" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" />
+        <link rel="preload" href="/fonts/satoshi-700.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/helvetica-neue-400.woff2" as="font" type="font/woff2" crossOrigin="" />
         <script
           dangerouslySetInnerHTML={{

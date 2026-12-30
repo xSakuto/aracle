@@ -1,7 +1,9 @@
+import type { Article } from "@/data/news-article";
+
 // Themen, Vorlagenarten und Signatur für News. Gleiche Schlüssel wie der Discord-Bot.
 
 export const TOPICS = [
-  { key: "aracle", label: "Aracle", accent: "#8fd6d3" },
+  { key: "aracle", label: "Aracle", accent: "#f3f1ec" },
   { key: "swizzly", label: "Swizzly", accent: "#5aa9e6" },
   { key: "sakuto", label: "Sakuto", accent: "#7c93c9" },
   { key: "highside", label: "Highside", accent: "#e5634d" },
@@ -35,6 +37,8 @@ export interface NewsPost {
   /** Wer den Beitrag geschrieben hat, für die Anzeige auf der Webseite */
   author: { name: string; slug: string } | null;
   publishedAt: string;
+  /** Gestaltung und Bausteine für die Webseite. null = nur der Discord-Text */
+  article: Article | null;
 }
 
 export const asHttpsUrl = (v: unknown): string | null => {

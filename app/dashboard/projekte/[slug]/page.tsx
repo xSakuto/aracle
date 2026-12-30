@@ -1,12 +1,16 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ProjectForm from "@/components/dashboard/projects/ProjectForm";
 import UpdateEditor, { type UpdateDraft } from "@/components/dashboard/projects/UpdateEditor";
-import { projectHref, projects as staticProjects } from "@/data/projects";
-import { getProjectRows, mergeProjects } from "@/lib/projects";
+import { Notice, PageHead, Problem } from "@/components/dashboard/ui/Page";
+import SubmitButton from "@/components/dashboard/ui/SubmitButton";
+import { PILLARS, projectHref, projects as staticProjects, STATUS_ORDER } from "@/data/projects";
+import { loadAllProjects } from "@/lib/dashboard/data";
+import { canAccess } from "@/lib/permissions";
 import { requireMember } from "@/lib/session";
 import { isoToZurichLocal } from "@/lib/zurich-time";
 import { resetProject, saveProject } from "../actions";
+
+export const metadata = { title: "Projekt bearbeiten" };
 
 type Row = {
   id: string;
@@ -25,27 +29,25 @@ export default async function ProjectEditPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ neu?: string; zurueckgesetzt?: string }>;
 }) {
-  const { slug } = await params;
-  const { neu, zurueckgesetzt } = await searchParams;
-  const { supabase, me } = await requireMember();
+  const [{ slug }, { neu, zurueckgesetzt }, { supabase, me }] = await Promise.all([params, searchParams, requireMember()]);
   if (!me) redirect("/dashboard");
 
-  const canEdit = me.is_admin || me.permissions.includes("projekte");
+  const canEdit = canAccess(me, "projekte");
   const isMember = me.projects.some((p) => p.slug === slug);
   if (!canEdit && !isMember) redirect("/dashboard/projekte");
 
-  const rows = await getProjectRows();
-  const row = rows.find((r) => r.slug === slug);
-  const project = mergeProjects(rows.map((r) => ({ ...r, hidden: false }))).find((p) => p.slug === slug);
+  const [{ projects, hidden, editedAt }, { data, error }] = await Promise.all([
+    loadAllProjects(),
+    supabase
+      .from("project_updates")
+      .select("id, version, title, body, published, published_at, author:profiles(name)")
+      .eq("project_slug", slug)
+      .order("published_at", { ascending: false })
+      .limit(100),
+  ]);
+  const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
   const isCustom = !staticProjects.some((p) => p.slug === slug);
-
-  const { data, error } = await supabase
-    .from("project_updates")
-    .select("id, version, title, body, published, published_at, author:profiles(name)")
-    .eq("project_slug", slug)
-    .order("published_at", { ascending: false })
-    .limit(100);
   const entries: UpdateDraft[] = ((data ?? []) as unknown as Row[]).map((r) => ({
     id: r.id,
     version: r.version,
@@ -57,59 +59,67 @@ export default async function ProjectEditPage({
   }));
 
   return (
-    <div className="max-w-[60rem]">
-      <p className="text-sm text-muted">
-        <Link href="/dashboard/projekte" className="hover:text-ink">Projekte</Link>
-        <span aria-hidden className="mx-2">/</span>
-        {project.title}
-      </p>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-sans text-2xl font-medium tracking-normal">{project.title}</h1>
-        <Link href={projectHref(project)} target="_blank" className="dash-btn-quiet">Auf der Website ansehen ↗</Link>
-      </div>
-      {neu && <p className="mt-3 text-sm text-aqua">Projekt angelegt. Es ist noch versteckt, bis du das Häkchen entfernst.</p>}
-      {zurueckgesetzt && <p className="mt-3 text-sm text-muted">Zurückgesetzt auf den Stand im Code.</p>}
-
-      <nav aria-label="Abschnitte" className="mt-6 flex gap-1 text-sm">
-        {canEdit && <a href="#inhalt-projekt" className="rounded-[6px] px-3 py-1.5 text-muted hover:bg-[#16181b] hover:text-ink">Inhalt</a>}
-        <a href="#changelog" className="rounded-[6px] px-3 py-1.5 text-muted hover:bg-[#16181b] hover:text-ink">Changelog</a>
-      </nav>
+    <>
+      <PageHead
+        title={project.title}
+        back={{ href: "/dashboard/projekte", label: "Projekte" }}
+        action={
+          <>
+            {canEdit && <a href="#changelog" className="dash-btn-quiet">Zum Changelog</a>}
+            <a href={projectHref(project)} target="_blank" rel="noopener" className="dash-btn-quiet">Auf der Website ansehen</a>
+          </>
+        }
+      />
+      {neu && <Notice>Projekt angelegt. Es ist noch versteckt, bis du das Häkchen entfernst.</Notice>}
+      {zurueckgesetzt && <Notice>Zurückgesetzt auf den Stand im Code.</Notice>}
 
       {canEdit && (
-        <div id="inhalt-projekt" className="mt-8 scroll-mt-6">
+        <div id="inhalt-projekt" className="scroll-mt-20">
           {project.landing && (
-            <p className="dash-panel mb-6 text-sm">
+            <p className="mb-8 max-w-[44rem] text-muted">
               {project.title} hat eine eigene Landing Page ({project.landing}). Die Texte hier gelten für Kacheln,
               Übersicht und Teamprofile. Die Landing Page selbst ist im Code gestaltet.
             </p>
           )}
-          <ProjectForm project={project} hidden={Boolean(row?.hidden)} action={saveProject} isCustom={isCustom} />
-          {row && !isCustom && (
-            <form action={resetProject} className="mt-2 border-t border-[#24272c] pt-4">
+          <ProjectForm
+            project={project}
+            hidden={hidden.has(slug)}
+            action={saveProject}
+            isCustom={isCustom}
+            statuses={[...STATUS_ORDER]}
+            pillars={[...PILLARS]}
+          />
+          {editedAt.has(slug) && !isCustom && (
+            <form action={resetProject} className="mt-4">
               <input type="hidden" name="slug" value={slug} />
-              <button type="submit" className="text-sm text-muted hover:text-danger">
+              <SubmitButton
+                confirm="Alle Änderungen aus dem Dashboard verwerfen? Das lässt sich nicht rückgängig machen."
+                busy="Setzt zurück…"
+                className="min-h-10 text-left text-sm text-muted underline-offset-4 transition-colors hover:text-danger hover:underline active:opacity-70"
+              >
                 Alle Änderungen aus dem Dashboard verwerfen und auf den Stand im Code zurücksetzen
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>
       )}
 
-      <section id="changelog" className="mt-14 scroll-mt-6" aria-labelledby="cl-title">
-        <h2 id="cl-title" className="font-sans text-lg font-medium tracking-normal">Changelog</h2>
-        <p className="dash-help mt-1 mb-6">
+      <section id="changelog" className={`scroll-mt-20 border-t border-line pt-10 ${canEdit ? "mt-14" : ""}`} aria-labelledby="cl-title">
+        <h2 id="cl-title" className="font-display text-xl font-bold tracking-[-0.02em]">Changelog</h2>
+        <p className="mt-1 max-w-[44rem] text-muted">
           Erscheint auf der Projektseite und auf dem Profil der Person, die den Eintrag schreibt.
           {slug === "all-the-clients" && " Versionen von Modrinth kommen automatisch dazu."}
         </p>
-        {error ? (
-          <div className="dash-panel">
-            <p className="font-medium">Datenbank noch nicht vorbereitet</p>
-            <p className="dash-help mt-1">Führ <code>supabase/2026-10-projects.sql</code> einmal im Supabase SQL-Editor aus.</p>
-          </div>
-        ) : (
-          <UpdateEditor slug={slug} entries={entries} nowLocal={isoToZurichLocal(new Date().toISOString())} />
-        )}
+        <div className="mt-4">
+          {error ? (
+            <Problem title="Changelog konnte nicht geladen werden">
+              Falls die Tabelle noch fehlt: <code>supabase/2026-10-projects.sql</code> einmal im Supabase SQL-Editor ausführen.
+            </Problem>
+          ) : (
+            <UpdateEditor slug={slug} entries={entries} nowLocal={isoToZurichLocal(new Date().toISOString())} />
+          )}
+        </div>
       </section>
-    </div>
+    </>
   );
 }
