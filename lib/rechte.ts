@@ -6,8 +6,8 @@ export type Area = (typeof AREAS)[number];
 export const AREA_LABELS: Record<Area, string> = { ueberall: "Überall", discord: "Discord", minecraft: "Minecraft", ttt: "TTT" };
 
 export type Level = "" | "mod" | "admin";
-export const LEVEL_LABELS: Record<Level, string> = { "": "Kein Recht", mod: "Mod", admin: "Owner" };
-/** Owner lässt sich nur für TTT vergeben. Auf Discord und Minecraft ist das allein der Inhaber. */
+export const LEVEL_LABELS: Record<Level, string> = { "": "Kein Recht", mod: "Mod", admin: "Admin" };
+/** Admin gibt es nur auf TTT. Owner ist überall allein der Inhaber und steht nicht zur Auswahl. */
 export const LEVELS_OF = (area: Area): Level[] => (area === "ttt" ? ["", "mod", "admin"] : ["", "mod"]);
 const WEIGHT: Record<Level, number> = { "": 0, mod: 1, admin: 2 };
 

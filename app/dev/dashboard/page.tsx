@@ -120,7 +120,7 @@ function RightsPreview() {
         rows={[
           person(1, "Inhaber", "Aracle", {}, true),
           person(2, "Mod für alles", "Aracle", { ueberall: "mod" }),
-          person(3, "TTT-Owner", "Aracle", { ttt: "admin" }),
+          person(3, "TTT-Admin", "Aracle", { ttt: "admin" }),
           { ...person(4, "TTT-Mod", "Aracle", { ttt: "mod" }), unlinked: ["ttt"] },
           person(5, "Minecraft-Mod", "Aracle", { minecraft: "mod" }),
           ...Array.from({ length: 60 }, (_, i) => person(i + 6, `Mitglied ${i + 1}`, "Aracle")),
