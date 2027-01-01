@@ -25,11 +25,13 @@ import AccountBox from "@/components/dashboard/shell/AccountBox";
 import Nav, { Badge } from "@/components/dashboard/shell/Nav";
 import SearchPalette from "@/components/dashboard/shell/SearchPalette";
 import Shell from "@/components/dashboard/shell/Shell";
+import RightsTable from "@/components/dashboard/RightsTable";
 import TeamTable from "@/components/dashboard/TeamTable";
 import { PageHead } from "@/components/dashboard/ui/Page";
 import { profileTiles } from "@/components/team/profileTiles";
 import { buildAttention } from "@/lib/dashboard/attention";
 import { greeting, longDay } from "@/lib/dashboard/format";
+import type { RightsRow } from "@/lib/rechte";
 import { navGroups, quickActions, searchItems, type Rights, type SearchItem } from "@/lib/dashboard/nav";
 import { projectCards } from "@/lib/news-cards";
 import { getProjects } from "@/lib/projects";
@@ -37,6 +39,7 @@ import { isoToZurichLocal } from "@/lib/zurich-time";
 import { sampleMember } from "../../(site)/dev/profil/sample";
 import { samplePosts } from "../../(site)/dev/news/sample";
 import { topicArts } from "../../dashboard/news/arts";
+import { HEAD as RIGHTS_HEAD } from "../../dashboard/mitglieder/head";
 import "../../dashboard/dashboard.css";
 import { sample } from "./sample";
 
@@ -56,6 +59,7 @@ const VIEWS = {
   editor: { label: "News schreiben", at: "/dashboard/news" },
   projekte: { label: "Projekte", at: "/dashboard/projekte" },
   profil: { label: "Mein Profil", at: "/dashboard/profil" },
+  rechte: { label: "Rechte", at: "/dashboard/mitglieder" },
   team: { label: "Team", at: "/dashboard/team" },
 } as const;
 type View = keyof typeof VIEWS;
@@ -96,6 +100,33 @@ export default async function DashboardPreview({ searchParams }: { searchParams:
       </nav>
       <PreviewView view={view} now={now} d={d} rights={rights} />
     </Shell>
+  );
+}
+
+function RightsPreview() {
+  // Erfundene Personen, speichern ist hier ausgeschaltet
+  const person = (n: number, name: string, note: string, rights: RightsRow["rights"] = {}, owner = false): RightsRow => ({
+    id: `1000000000000000${String(n).padStart(2, "0")}`, name, note, rights, owner, avatar: `https://cdn.discordapp.com/embed/avatars/${n % 6}.png`,
+  });
+  const save = async () => {
+    "use server";
+    return { ok: false as const, message: "Vorschau: hier wird nichts gespeichert." };
+  };
+  return (
+    <>
+      <PageHead {...RIGHTS_HEAD} />
+      <RightsTable
+        save={save}
+        rows={[
+          person(1, "Inhaber", "Aracle", {}, true),
+          person(2, "Mod für alles", "Aracle", { ueberall: "mod" }),
+          person(3, "TTT-Admin", "Aracle", { ttt: "admin" }),
+          { ...person(4, "TTT-Mod", "Aracle", { ttt: "mod" }), unlinked: ["ttt"] },
+          person(5, "Minecraft-Mod", "Aracle", { minecraft: "mod" }),
+          ...Array.from({ length: 60 }, (_, i) => person(i + 6, `Mitglied ${i + 1}`, "Aracle")),
+        ]}
+      />
+    </>
   );
 }
 
@@ -178,6 +209,8 @@ function PreviewView({ view, now, d, rights }: { view: View; now: number; d: Ret
           <ProjectList rows={d.projectList} />
         </>
       );
+    case "rechte":
+      return <RightsPreview />;
     case "team":
       return (
         <>

@@ -48,6 +48,7 @@ export function navGroups(rights: Rights | null): NavGroup[] {
       label: "Verwaltung",
       items: r.is_admin
         ? [
+            { href: "/dashboard/mitglieder", label: "Mitglieder und Rechte", icon: "user" },
             { href: "/dashboard/team", label: "Team", icon: "team" },
             { href: "/dashboard/status", label: "Status und Alarm", icon: "pulse" },
           ]
