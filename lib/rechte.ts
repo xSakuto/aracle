@@ -6,7 +6,9 @@ export type Area = (typeof AREAS)[number];
 export const AREA_LABELS: Record<Area, string> = { ueberall: "Überall", discord: "Discord", minecraft: "Minecraft", ttt: "TTT" };
 
 export type Level = "" | "mod" | "admin";
-export const LEVEL_LABELS: Record<Level, string> = { "": "Kein Recht", mod: "Mod", admin: "Admin" };
+export const LEVEL_LABELS: Record<Level, string> = { "": "Kein Recht", mod: "Mod", admin: "Owner" };
+/** Owner lässt sich nur für TTT vergeben. Auf Discord und Minecraft ist das allein der Inhaber. */
+export const LEVELS_OF = (area: Area): Level[] => (area === "ttt" ? ["", "mod", "admin"] : ["", "mod"]);
 const WEIGHT: Record<Level, number> = { "": 0, mod: 1, admin: 2 };
 
 export type Rights = Partial<Record<Area, Level>>;
@@ -56,7 +58,7 @@ export function parseChanges(raw: unknown): RightsChange[] | null {
   const out: RightsChange[] = [];
   for (const c of raw as Record<string, unknown>[]) {
     if (!c || typeof c.discord_id !== "string" || !/^\d{15,20}$/.test(c.discord_id)) return null;
-    if (!AREAS.includes(c.area as Area) || typeof c.level !== "string" || !Object.hasOwn(LEVEL_LABELS, c.level)) return null;
+    if (!AREAS.includes(c.area as Area) || !LEVELS_OF(c.area as Area).includes(c.level as Level)) return null;
     out.push({ discord_id: c.discord_id, area: c.area as Area, level: c.level as Level });
   }
   return out;

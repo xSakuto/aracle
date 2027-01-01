@@ -4,7 +4,7 @@ import { useDeferredValue, useMemo, useState, useTransition } from "react";
 import { FilterTabs, NoMatch, SearchField, Toolbar } from "@/components/dashboard/ui/ListTools";
 import { Empty } from "@/components/dashboard/ui/Page";
 import { num } from "@/lib/dashboard/format";
-import { AREA_LABELS, AREAS, effective, hasRights, LEVEL_LABELS, type Area, type Level, type Rights, type RightsChange, type RightsRow } from "@/lib/rechte";
+import { AREA_LABELS, AREAS, effective, hasRights, LEVEL_LABELS, LEVELS_OF, type Area, type Level, type Rights, type RightsChange, type RightsRow } from "@/lib/rechte";
 
 // Grosse Server haben hunderte Mitglieder: nur einen Teil zeichnen, der Rest kommt auf Wunsch.
 const STEP = 50;
@@ -111,9 +111,7 @@ export default function RightsTable({ rows, save }: { rows: RightsRow[]; save: (
                           style={changed ? { borderColor: "var(--color-aqua)" } : undefined}
                         >
                           {/* Geerbtes Recht steht direkt im Feld, damit niemand «Kein Recht» liest, wo «Überall» gilt */}
-                          <option value="">{real && !own ? `Auch ${LEVEL_LABELS[real]}` : LEVEL_LABELS[""]}</option>
-                          <option value="mod">{own === "mod" && real === "admin" ? "Auch Admin" : LEVEL_LABELS.mod}</option>
-                          <option value="admin">{LEVEL_LABELS.admin}</option>
+                          {LEVELS_OF(a).map((l) => <option key={l} value={l}>{!l && real && !own ? `Auch ${LEVEL_LABELS[real]}` : LEVEL_LABELS[l]}</option>)}
                         </select>
                         {real && r.unlinked?.includes(a) && <span className="mt-1 block text-[0.8125rem] text-muted">{a === "ttt" ? "Steam" : "Minecraft"} nicht verknüpft</span>}
                       </label>
