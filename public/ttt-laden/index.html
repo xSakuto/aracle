@@ -36,6 +36,18 @@ h1 { margin: 0; font: 700 5.4em/0.98 "Satoshi", "Helvetica Neue", Arial, sans-se
 .fuss { position: absolute; left: 4.2%; right: 4.2%; bottom: 5%; color: #b5b2ab; }
 .fuss .karte { position: absolute; right: 0; top: 0; }
 #stand { display: block; max-width: 70%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.profil { position: absolute; right: 4.2%; top: 6%; width: 21em; padding: 1.2em 1.3em 1.25em; background: #161617; background: rgba(13, 13, 14, .82); border-radius: 6px;
+  opacity: 0; -webkit-transition: opacity .6s ease; transition: opacity .6s ease; }
+.profil.da { opacity: 1; }
+.wer { position: relative; min-height: 3.2em; padding-left: 4.2em; }
+.wer img { position: absolute; left: 0; top: 0; width: 3.2em; height: 3.2em; border-radius: 4px; background: #2a2a2c; }
+.wer b { display: block; overflow: hidden; font: 700 1.25em/1.3 "Satoshi", "Helvetica Neue", Arial, sans-serif; white-space: nowrap; text-overflow: ellipsis; }
+.balken { height: .5em; margin: 1em 0 .6em; background: #343437; border-radius: 3px; overflow: hidden; }
+.balken i { display: block; width: 0; height: 100%; border-radius: 3px; }
+.klein { color: #b5b2ab; font-size: .95em; }
+.tun { margin-top: 1em; padding-top: 1em; border-top: 1px solid #39393c; line-height: 1.45; color: #d6d3cc; }
+.tun b { display: block; color: #f3f1ec; }
+.tun em { font-style: normal; font-weight: 700; color: #ffb23e; }
 @media (max-width: 1100px) { body { font-size: 13px; } .text { width: 80%; } }
 @media (max-width: 640px) { body { font-size: 11px; } .text { width: 91%; } h1 { font-size: 4.2em; } .platz { width: 1.7em; height: 1.7em; } .reihe { height: 1.7em; } }
 @media (prefers-reduced-motion: reduce) { .tipp, .platz, .platz .rot { -webkit-transition: none; transition: none; } }
@@ -43,6 +55,12 @@ h1 { margin: 0; font: 700 5.4em/0.98 "Satoshi", "Helvetica Neue", Arial, sans-se
 </head>
 <body>
 <div class="marke"><img src="zeichen-weiss.png" alt=""><span>Aracle TTT</span></div>
+
+<div class="profil" id="profil">
+  <div class="wer"><img id="bild" src="zeichen-weiss.png" alt=""><b id="name"></b><span id="rang"></span></div>
+  <div id="fortschritt"><div class="balken"><i id="voll"></i></div><div class="klein" id="rest"></div></div>
+  <div class="tun" id="tun"><b>Dein Level zählt noch nicht überall</b>Melde dich nach dem Spielen auf <em>community.aracle.ch</em> mit Discord an und verknüpfe Steam. Dann zählt alles zusammen: TTT, Minecraft und Discord.</div>
+</div>
 
 <div class="text">
   <h1>Einer von<br>euch lügt.</h1>
@@ -112,8 +130,38 @@ function fortschritt() {
   if (noetig > 0) { zeige(1 + (anzahl - 6) * Math.min(1, geladen / noetig)); }
 }
 
+function zahl(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); }
+
+// Wer lädt gerade? Kommt keine Antwort, bleibt die Karte einfach weg.
+var gefragt = false;
+function profil(steamid) {
+  if (gefragt || !/^7656119\d{10}$/.test(String(steamid))) { return; }
+  gefragt = true;
+  var x = new XMLHttpRequest();
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4 || x.status !== 200) { return; }
+    var d;
+    try { d = JSON.parse(x.responseText); } catch (e) { return; }
+    if (!d.known) { return; }
+    setzeText(id("name"), d.name || "Hallo");
+    if (d.avatar) { id("bild").src = d.avatar; }
+    if (d.level) {
+      setzeText(id("rang"), "Level " + d.level.level + ", " + d.level.rank);
+      id("rang").style.color = d.level.color;
+      id("voll").style.width = (100 * d.level.inside / d.level.needed) + "%";
+      id("voll").style.background = d.level.color;
+      setzeText(id("rest"), "Noch " + zahl(d.level.needed - d.level.inside) + " XP bis Level " + (d.level.level + 1));
+    } else { id("fortschritt").style.display = "none"; }
+    if (d.linked) { id("tun").style.display = "none"; }
+    id("profil").className = "profil da";
+  };
+  x.open("GET", "/api/ttt-profil?id=" + steamid, true);
+  x.send();
+}
+
 // Diese Namen ruft Garry's Mod auf, sie müssen genau so heissen
-window.GameDetails = function (servername, serverurl, mapname, maxplayers) {
+window.GameDetails = function (servername, serverurl, mapname, maxplayers, steamid) {
+  profil(steamid);
   setzeText(id("karte"), String(mapname || "").replace(/^ttt_/, "").replace(/_/g, " "));
   zeige(1);
 };
