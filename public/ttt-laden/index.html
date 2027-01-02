@@ -8,34 +8,35 @@
 <!-- Bewusst altes, einfaches HTML: Garry's Mod zeigt die Seite je nach Version in einem sehr alten Browser. -->
 <style>
 @font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-700.woff2") format("woff2"); font-weight: 700; }
-@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-900.woff2") format("woff2"); font-weight: 900; }
 html, body { height: 100%; margin: 0; }
 body {
-  position: relative; overflow: hidden; color: #f3f1ec;
-  background: #0d0d0e url("hintergrund.jpg") center center no-repeat;
-  -webkit-background-size: cover; background-size: cover;
+  position: relative; overflow: hidden; color: #f3f1ec; background: #0d0d0e;
   font: 400 20px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 1.05vw;
   -webkit-font-smoothing: antialiased;
 }
+/* Drei Szenen vom Server, sie blenden langsam ineinander über und rücken dabei leicht näher */
+.szene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; background-position: center; background-size: cover;
+  -webkit-transition: opacity 2s ease, -webkit-transform 14s linear; transition: opacity 2s ease, transform 14s linear; }
+.szene.an { opacity: 1; -webkit-transform: scale(1.07); transform: scale(1.07); }
+.schatten { position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  background: -webkit-linear-gradient(top, rgba(13,13,14,.72), rgba(13,13,14,0) 26%, rgba(13,13,14,.25) 48%, rgba(13,13,14,.94) 88%);
+  background: linear-gradient(to bottom, rgba(13,13,14,.72), rgba(13,13,14,0) 26%, rgba(13,13,14,.25) 48%, rgba(13,13,14,.94) 88%); }
 .marke { position: absolute; left: 4.2%; top: 6%; font: 700 1.5em/1 "Satoshi", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.02em; white-space: nowrap; }
 .marke img { width: 1.75em; height: 1.75em; margin-right: .6em; vertical-align: middle; }
 .marke span { vertical-align: middle; }
-.text { position: absolute; left: 4.2%; bottom: 25%; width: 58%; }
-h1 { margin: 0; font: 700 5.4em/0.98 "Satoshi", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.035em; }
-.tipp { min-height: 3em; max-width: 30em; margin: 1.5em 0 0; font-size: 1.25em; line-height: 1.5; color: #d6d3cc;
-  opacity: 1; -webkit-transition: opacity .5s ease; transition: opacity .5s ease; }
-.tipp.weg { opacity: 0; }
-.reihe { position: absolute; left: 4.2%; right: 4.2%; bottom: 11.5%; height: 3.4em; }
-.platz { position: absolute; top: 0; width: 3.4em; height: 3.4em; opacity: .17; -webkit-transition: opacity .7s ease; transition: opacity .7s ease; }
-.platz.da { opacity: 1; }
-.platz img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.platz .rot { opacity: 0; -webkit-transition: opacity 1.2s ease; transition: opacity 1.2s ease; }
-.platz.verraten .rot { opacity: 1; }
-.platz.verraten .weiss { opacity: 0; }
-.fuss { position: absolute; left: 4.2%; right: 4.2%; bottom: 5%; color: #b5b2ab; }
-.fuss .karte { position: absolute; right: 0; top: 0; }
-#stand { display: block; max-width: 70%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+h1 { position: absolute; left: 4.2%; bottom: 1.62em; width: 8.2em; margin: 0; font: 900 7.6em/0.92 "Satoshi", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.045em; }
+.rolle { position: absolute; right: 4.2%; bottom: 12.2em; width: 23em; opacity: 1; -webkit-transition: opacity .5s ease; transition: opacity .5s ease; }
+.rolle.weg { opacity: 0; }
+.rolle b { display: block; font: 700 1.9em/1.1 "Satoshi", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.02em; }
+.rolle span { display: block; min-height: 4.5em; margin-top: .6em; font-size: 1.1em; line-height: 1.5; color: #dedbd4; }
+.fuss { position: absolute; left: 4.2%; right: 4.2%; bottom: 4.4em; height: 2.6em; line-height: 2.6em; }
+.fuss .prozent { position: absolute; right: 0; top: 0; font: 700 1.9em/1.37em "Satoshi", "Helvetica Neue", Arial, sans-serif; }
+#stand { display: block; max-width: 75%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #dedbd4; }
+.spur { position: absolute; left: 4.2%; right: 4.2%; bottom: 3.2em; height: .7em; overflow: hidden; background: #343437; background: rgba(243, 241, 236, .2); }
+.spur i { display: block; width: 100%; height: 100%; background: #f0343a; -webkit-transform-origin: 0 50%; transform-origin: 0 50%; -webkit-transform: scaleX(0); transform: scaleX(0);
+  -webkit-transition: -webkit-transform .8s ease; transition: transform .8s ease; }
 .profil { position: absolute; right: 4.2%; top: 6%; width: 21em; padding: 1.2em 1.3em 1.25em; background: #161617; background: rgba(13, 13, 14, .82); border-radius: 6px;
   opacity: 0; -webkit-transition: opacity .6s ease; transition: opacity .6s ease; }
 .profil.da { opacity: 1; }
@@ -48,12 +49,16 @@ h1 { margin: 0; font: 700 5.4em/0.98 "Satoshi", "Helvetica Neue", Arial, sans-se
 .tun { margin-top: 1em; padding-top: 1em; border-top: 1px solid #39393c; line-height: 1.45; color: #d6d3cc; }
 .tun b { display: block; color: #f3f1ec; }
 .tun em { font-style: normal; font-weight: 700; color: #ffb23e; }
-@media (max-width: 1100px) { body { font-size: 13px; } .text { width: 80%; } }
-@media (max-width: 640px) { body { font-size: 11px; } .text { width: 91%; } h1 { font-size: 4.2em; } .platz { width: 1.7em; height: 1.7em; } .reihe { height: 1.7em; } }
-@media (prefers-reduced-motion: reduce) { .tipp, .platz, .platz .rot { -webkit-transition: none; transition: none; } }
+@media (max-width: 1100px) { body { font-size: 13px; } }
+@media (max-width: 760px) { body { font-size: 11px; } h1 { font-size: 5em; bottom: 5.4em; } .rolle { left: 4.2%; right: auto; } }
+@media (prefers-reduced-motion: reduce) { .szene, .szene.an, .rolle, .spur i { -webkit-transition: none; transition: none; -webkit-transform: none; transform: none; } }
 </style>
 </head>
 <body>
+<div class="szene an" id="szene0" style="background-image:url(szene-casino.jpg)"></div>
+<div class="szene" id="szene1" style="background-image:url(szene-dach.jpg)"></div>
+<div class="szene" id="szene2" style="background-image:url(szene-burg.jpg)"></div>
+<div class="schatten"></div>
 <div class="marke"><img src="zeichen-weiss.png" alt=""><span>Aracle TTT</span></div>
 
 <div class="profil" id="profil">
@@ -62,26 +67,22 @@ h1 { margin: 0; font: 700 5.4em/0.98 "Satoshi", "Helvetica Neue", Arial, sans-se
   <div class="tun" id="tun"><b>Dein Level zählt noch nicht überall</b>Melde dich nach dem Spielen auf <em>community.aracle.ch</em> mit Discord an und verknüpfe Steam. Dann zählt alles zusammen: TTT, Minecraft und Discord.</div>
 </div>
 
-<div class="text">
-  <h1>Einer von<br>euch lügt.</h1>
-  <p class="tipp" id="tipp">Verräter kennen sich gegenseitig. Alle anderen müssen raten.</p>
-</div>
+<h1 id="titel">Einer von euch lügt.</h1>
 
-<div class="reihe" id="reihe"></div>
+<div class="rolle" id="rolle"><b id="rollenname" style="color:#ff4a50">Verräter</b><span id="rollentext">Ihr kennt euch gegenseitig. Schaltet alle anderen aus, bevor die Zeit abläuft.</span></div>
 
-<div class="fuss">
-  <span id="stand">Verbinde mit dem Server</span>
-  <span class="karte" id="karte"></span>
-</div>
+<div class="fuss"><span id="stand">Verbinde mit dem Server</span><span class="prozent" id="prozent">0%</span></div>
+<div class="spur"><i id="spur"></i></div>
 
 <script>
 var TIPPS = [
-  "Verräter kennen sich gegenseitig. Alle anderen müssen raten.",
-  "Untersuche Leichen mit E. So erfahren alle, wer tot ist und welche Rolle die Person hatte.",
-  "Ab vier Leuten gibt es einen Detektiv. Detektive sind nie Verräter.",
-  "Verräter und Detektive öffnen mit C ihren Laden.",
-  "Wer die eigenen Leute erschiesst, verliert Karma und macht danach weniger Schaden.",
-  "Karte durchgespielt? Schreib !rtv in den Chat und stimm für eine neue."
+  ["Verräter", "#ff4a50", "Ihr kennt euch gegenseitig. Schaltet alle anderen aus, bevor die Zeit abläuft."],
+  ["Unschuldig", "#4ade80", "Du weisst nicht, wer lügt. Überlebe und finde die Verräter."],
+  ["Detektiv", "#5c96ff", "Ab vier Leuten dabei und nie ein Verräter. Auf dich können sich alle verlassen."],
+  ["Leichen untersuchen", "#f3f1ec", "Drück E bei einer Leiche. Dann erfahren alle, wer es war und welche Rolle die Person hatte."],
+  ["Laden", "#f3f1ec", "Verräter und Detektive kaufen mit C besondere Ausrüstung."],
+  ["Karma", "#f3f1ec", "Wer die eigenen Leute erschiesst, verliert Karma und macht danach weniger Schaden."],
+  ["Andere Karte?", "#f3f1ec", "Schreib !rtv in den Chat und stimm für eine neue."]
 ];
 // Texte des Spiels auf Deutsch. Unbekanntes bleibt beim letzten Stand.
 var STAND = [
@@ -94,36 +95,27 @@ var STAND = [
   [/map|world/i, "Lade die Karte", 11]
 ];
 
-var plaetze = [], anzahl = 16, voll = 0, noetig = 0, geladen = 0, verraeter = 0;
+var anzahl = 16, voll = 0, noetig = 0, geladen = 0;
 
 function id(n) { return document.getElementById(n); }
 function setzeText(el, t) { while (el.firstChild) { el.removeChild(el.firstChild); } el.appendChild(document.createTextNode(t)); }
 
-// Ein Zeichen pro Platz auf dem Server. Eines davon bekommt die rote Falte.
-function baueReihe() {
-  var r = id("reihe"), i, d;
-  while (r.firstChild) { r.removeChild(r.firstChild); }
-  plaetze = [];
-  verraeter = 2 + Math.floor(Math.random() * (anzahl - 4));
-  for (i = 0; i < anzahl; i++) {
-    d = document.createElement("div");
-    d.className = "platz";
-    d.style.left = (i * 100 / (anzahl - 1)) + "%";
-    d.style.marginLeft = (-3.4 * i / (anzahl - 1)) + "em";
-    d.innerHTML = '<img class="weiss" src="zeichen-weiss.png" alt=""><img class="rot" src="zeichen-rot.png" alt="">';
-    r.appendChild(d);
-    plaetze.push(d);
-  }
-  zeige(voll);
+// Fortschritt geht nur vorwärts
+function zeige(n) {
+  voll = Math.max(voll, Math.min(anzahl, n));
+  var a = voll / anzahl, s = id("spur").style;
+  s.webkitTransform = s.transform = "scaleX(" + a + ")";
+  setzeText(id("prozent"), Math.round(a * 100) + "%");
 }
 
-// Fortschritt geht nur vorwärts. Der letzte Schritt verrät den Verräter.
-function zeige(n) {
-  var i;
-  voll = Math.max(voll, Math.min(anzahl, Math.round(n)));
-  for (i = 0; i < plaetze.length; i++) {
-    plaetze[i].className = "platz" + (i < voll ? " da" : "") + (i === verraeter && voll >= anzahl - 2 ? " da verraten" : "");
+// ttt_minecraft_b5 wird zu «Minecraft»
+function kartenname(k) {
+  var t = String(k || "").toLowerCase().replace(/^(ttt2?|gm|de|cs|dm|rp)_/, "").split(/[_-]+/), aus = [], i;
+  for (i = 0; i < t.length; i++) {
+    if (!t[i] || (i > 0 && /^(v|b|a|rc|r|beta|alpha|final|fix|fixed|ttt)?\d*[a-z]?\d*$/.test(t[i]) && (/\d/.test(t[i]) || /^(final|fix|fixed|beta|alpha|ttt|v|b|a|rc)$/.test(t[i])))) { continue; }
+    aus.push(t[i].charAt(0).toUpperCase() + t[i].slice(1));
   }
+  return aus.join(" ");
 }
 
 function fortschritt() {
@@ -162,7 +154,11 @@ function profil(steamid) {
 // Diese Namen ruft Garry's Mod auf, sie müssen genau so heissen
 window.GameDetails = function (servername, serverurl, mapname, maxplayers, steamid) {
   profil(steamid);
-  setzeText(id("karte"), String(mapname || "").replace(/^ttt_/, "").replace(/_/g, " "));
+  var k = kartenname(mapname);
+  if (k) {
+    setzeText(id("titel"), k);
+    if (k.length > 14) { id("titel").style.fontSize = (k.length > 24 ? 4.6 : 5.8) + "em"; }
+  }
   zeige(1);
 };
 window.SetFilesNeeded = function (n) { noetig = Number(n) || 0; fortschritt(); };
@@ -179,18 +175,25 @@ window.SetStatusChanged = function (status) {
   }
 };
 
-baueReihe();
-
 var tippNr = 0;
 setInterval(function () {
-  var t = id("tipp");
-  t.className = "tipp weg";
+  var t = id("rolle");
+  t.className = "rolle weg";
   setTimeout(function () {
     tippNr = (tippNr + 1) % TIPPS.length;
-    setzeText(t, TIPPS[tippNr]);
-    t.className = "tipp";
+    setzeText(id("rollenname"), TIPPS[tippNr][0]);
+    id("rollenname").style.color = TIPPS[tippNr][1];
+    setzeText(id("rollentext"), TIPPS[tippNr][2]);
+    t.className = "rolle";
   }, 550);
-}, 9000);
+}, 7000);
+
+var szene = 0;
+setInterval(function () {
+  id("szene" + szene).className = "szene";
+  szene = (szene + 1) % 3;
+  id("szene" + szene).className = "szene an";
+}, 11000);
 </script>
 </body>
 </html>
