@@ -76,7 +76,7 @@ const sections: { n: string; id?: string; title: string; body: React.ReactNode }
     n: "§ 6b",
     id: "community",
     title: "Community-Seite und Spielzeit",
-    body: `Auf unseren Gameservern zählen wir die aktive Spielzeit pro Spielkonto und Tag (Minecraft-UUID, Steam-ID oder Charaktername, dazu der Spielername). Auf ${host(COMPANY.community)} kannst du dich mit Discord anmelden; wir erhalten dabei nur Discord-ID, Namen und Profilbild, keine E-Mail-Adresse. Optional verknüpfst du Steam (wir erhalten nur die Steam-ID und den öffentlichen Steam-Namen); Minecraft übernehmen wir aus der Verknüpfung, die du im Discord mit /link gemacht hast. Daraus entstehen dein Profil, das Aracle-Level und die Ranglisten, ergänzt um deine XP vom Aracle-Bot und aus den Minecraft-Minigames. Wer auf unseren Gameservern spielt, erscheint dort automatisch mit Spielername, Spielzeit und Level, auch ohne Anmeldung; Steam-IDs zeigen wir nicht an. Ist ein Spielkonto mit keinem Discord-Profil verknüpft, steht es als eigener Eintrag da. Nach der Anmeldung kannst du dein Profil jederzeit verbergen oder löschen, verknüpfte Spielkonten erscheinen dann nicht mehr. Ohne Anmeldung genügt eine Nachricht an ${COMPANY.email}, und wir nehmen deinen Eintrag heraus. Die Köpfe der Minecraft-Figuren lädt dein Browser von mc-heads.net, dabei wird deine IP-Adresse übermittelt. Für die Anmeldung wird ein technisch notwendiges Cookie gesetzt. Alle Daten liegen auf unseren eigenen Servern im Kanton Glarus, der Zugriff erfolgt über Cloudflare Inc.`,
+    body: `Auf unseren Gameservern zählen wir die aktive Spielzeit pro Spielkonto und Tag (Minecraft-UUID, Steam-ID oder Charaktername, dazu der Spielername). Auf ${host(COMPANY.community)} kannst du dich mit Discord anmelden; wir erhalten dabei nur Discord-ID, Namen und Profilbild, keine E-Mail-Adresse. Optional verknüpfst du Steam (wir erhalten nur die Steam-ID und den öffentlichen Steam-Namen); Minecraft übernehmen wir aus der Verknüpfung, die du im Discord mit /link gemacht hast. Daraus entstehen dein Profil, das Aracle-Level und die Ranglisten, ergänzt um deine XP vom Aracle-Bot und aus den Minecraft-Minigames. Vom Aracle-Bot übernehmen wir ausserdem, wie lange du in den Sprachkanälen unseres Discord-Servers warst, aber keine Gesprächsinhalte. Hast du dich angemeldet und ist dein Profil öffentlich, sind diese Stunden dort für alle sichtbar. Wer auf unseren Gameservern spielt, erscheint dort automatisch mit Spielername, Spielzeit und Level, auch ohne Anmeldung; Steam-IDs zeigen wir nicht an. Ist ein Spielkonto mit keinem Discord-Profil verknüpft, steht es als eigener Eintrag da. Nach der Anmeldung kannst du dein Profil jederzeit verbergen oder löschen, verknüpfte Spielkonten erscheinen dann nicht mehr. Ohne Anmeldung genügt eine Nachricht an ${COMPANY.email}, und wir nehmen deinen Eintrag heraus. Die Köpfe der Minecraft-Figuren lädt dein Browser von mc-heads.net, dabei wird deine IP-Adresse übermittelt. Für die Anmeldung wird ein technisch notwendiges Cookie gesetzt. Alle Daten liegen auf unseren eigenen Servern im Kanton Glarus, der Zugriff erfolgt über Cloudflare Inc.`,
   },
   {
     n: "§ 7",
@@ -131,7 +131,7 @@ export default function DatenschutzPage() {
           </section>
         ))}
         <p className="small text-muted">
-          Stand: Dezember 2026. Gemäss Schweizer DSG (SR 235.1) sowie DSGVO (EU) 2016/679.
+          Stand: Januar 2027. Gemäss Schweizer DSG (SR 235.1) sowie DSGVO (EU) 2016/679.
         </p>
       </div>
     </div>
